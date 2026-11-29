@@ -302,27 +302,28 @@ const SEED = [
   {n:"京东",    d:"购物",              c:"常用", u:"https://www.jd.com",           g:["#d3202a","#ff6a5f"]},
   {n:"12306",   d:"火车票",            c:"常用", u:"https://www.12306.cn",         g:["#1f6bb5","#57a4e0"]},
 
+  // 网盘
+  {n:"蓝奏云",    d:"中文搜索入口",      c:"常用", u:"https://up.woozooo.com/mydisk.php",        g:["#2b6cff","#5fa8ff"]},
+  {n:"123云盘",    d:"问答与专栏",        c:"常用", u:"https://yun.123pan.cn/?remember=no",        g:["#0e5bd6","#3f8dff"]},
+  {n:"百度网盘",d:"云存储",             c:"工具", u:"https://pan.baidu.com",        g:["#2c6cf0","#6f9dff"]},
+  {n:"夸克网盘",   d:"火车票",            c:"常用", u:"https://pan.quark.cn/list#/list/all",         g:["#1f6bb5","#57a4e0"]},
+
   // AI
   {n:"豆包",    d:"AI 助手",           c:"AI",   u:"https://www.doubao.com",       g:["#3b6df0","#7aa8ff"]},
   {n:"DeepSeek",d:"国产大模型",        c:"AI",   u:"https://chat.deepseek.com",    g:["#2f4edb","#6a8bff"]},
   {n:"Kimi",    d:"长文本理解",        c:"AI",   u:"https://kimi.moonshot.cn",     g:["#171b2e","#4d5b8a"]},
-  {n:"通义千问",d:"阿里大模型",        c:"AI",   u:"https://tongyi.aliyun.com",    g:["#7a4bff","#b58cff"]},
+  {n:"workbuddy",d:"腾讯大模型",        c:"AI",   u:"https://www.workbuddy.cn/app/conversation/2116287601088909312",    g:["#7a4bff","#b58cff"]},
   {n:"文心一言",d:"百度大模型",        c:"AI",   u:"https://yiyan.baidu.com",      g:["#2b6cff","#66a4ff"]},
   {n:"智谱清言",d:"GLM 大模型",        c:"AI",   u:"https://chatglm.cn",           g:["#1f8f7a","#56cfae"]},
   {n:"ChatGPT", d:"OpenAI 对话",       c:"AI",   u:"https://chat.openai.com",      g:["#10a37f","#4ddbb4"]},
-  {n:"Claude",  d:"Anthropic 对话",    c:"AI",   u:"https://claude.ai",            g:["#c15f3c","#f0976f"]},
-  {n:"Gemini",  d:"Google 大模型",     c:"AI",   u:"https://gemini.google.com",    g:["#4285f4","#a871ea"]},
-  {n:"HuggingFace",d:"模型与数据集",   c:"AI",   u:"https://huggingface.co",       g:["#ffcc00","#ffe680"]},
   {n:"Midjourney",d:"AI 绘图",         c:"AI",   u:"https://www.midjourney.com",   g:["#111827","#4b5563"]},
 
   // 影音
   {n:"哔哩哔哩",d:"视频、番剧、学习区", c:"影音", u:"https://www.bilibili.com",     g:["#fb7299","#ffa6c1"]},
-  {n:"爱奇艺",  d:"影视剧综艺",         c:"影音", u:"https://www.iqiyi.com",        g:["#00be06","#5ee06a"]},
-  {n:"腾讯视频",d:"影视剧综艺",         c:"影音", u:"https://v.qq.com",             g:["#ff8a00","#ffc457"]},
-  {n:"优酷",    d:"影视剧综艺",         c:"影音", u:"https://www.youku.com",        g:["#1b96f3","#5fc0ff"]},
-  {n:"芒果TV",  d:"综艺为主",           c:"影音", u:"https://www.mgtv.com",         g:["#ff6a00","#ffab52"]},
-  {n:"抖音",    d:"短视频",             c:"影音", u:"https://www.douyin.com",       g:["#111111","#3d3d3d"]},
-  {n:"网易云音乐",d:"听歌",             c:"影音", u:"https://music.163.com",        g:["#d33a31","#ff7a6d"]},
+  {n:"央视频",  d:"影视剧综艺",         c:"影音", u:"https://yangshipin.cn/tv/home?pid=600001818",        g:["#00be06","#5ee06a"]},
+  {n:"央视网",d:"影视剧综艺",         c:"影音", u:"https://tv.cctv.com/live/",             g:["#ff8a00","#ffc457"]},
+  {n:"山东网络台",    d:"影视剧综艺",         c:"影音", u:"https://v.iqilu.com/live/typd/",        g:["#1b96f3","#5fc0ff"]},
+ {n:"网易云音乐",d:"听歌",             c:"影音", u:"https://music.163.com",        g:["#d33a31","#ff7a6d"]},
   {n:"QQ音乐",  d:"听歌",               c:"影音", u:"https://y.qq.com",             g:["#31c27c","#68e5a7"]},
 
   // 开发
@@ -356,14 +357,14 @@ const SEED = [
   {n:"天气",    d:"天气预报",           c:"生活", u:"https://www.weather.com.cn",   g:["#2aa8d8","#6fd6f7"]},
 
   // 工具
-  {n:"Notion",  d:"笔记与知识库",       c:"工具", u:"https://www.notion.so",        g:["#1a1a1a","#4b4b4b"]},
-  {n:"飞书",    d:"协作办公",           c:"工具", u:"https://www.feishu.cn",        g:["#245bdb","#6a92ff"]},
-  {n:"石墨文档",d:"在线文档",           c:"工具", u:"https://shimo.im",             g:["#2a3d51","#5b7996"]},
+  {n:"帮小忙",  d:"笔记与知识库",       c:"工具", u:"https://tool.browser.qq.com",        g:["#1a1a1a","#4b4b4b"]},
+  {n:"MixToolsHub",    d:"协作办公",           c:"工具", u:"www.mixtoolshub.com",        g:["#245bdb","#6a92ff"]},
+  {n:"ilovepdf",d:"在线文档",           c:"工具", u:"https://www.ilovepdf.com/zh-cn",             g:["#2a3d51","#5b7996"]},
   {n:"Canva",   d:"在线设计",           c:"工具", u:"https://www.canva.cn",         g:["#00c4cc","#7a67ee"]},
   {n:"TinyPNG", d:"图片压缩",           c:"工具", u:"https://tinypng.com",          g:["#1ab6a2","#63e0cf"]},
   {n:"Convertio",d:"格式转换",          c:"工具", u:"https://convertio.co",         g:["#ff6b4a","#ffa88f"]},
   {n:"稿定设计",d:"海报模板",           c:"工具", u:"https://www.gaoding.com",      g:["#ff5c39","#ff9b7d"]},
-  {n:"百度网盘",d:"云存储",             c:"工具", u:"https://pan.baidu.com",        g:["#2c6cf0","#6f9dff"]},
+ 
 ];
 
 const KEY = "my_nav_v2";
