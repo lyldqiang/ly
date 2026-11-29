@@ -1,13 +1,899 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+  <!--
+    单文件导航页：样式、脚本、图标全部内联，部署时只需要这一个 index.html。
+    要改内容：
+      · 站点 = 下面 <main> 里的 <a class="card" ...>（href / data-title / data-host / data-folder）
+      · 分类 = <section class="group" data-folder="分类名"> 和筛选按钮 <button class="chip" data-folder="分类名">
+      · 样式 = 本文件中的 style 标签
+      · 交互 = 文件末尾的 script 标签
+  -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="我的导航：常用网站、工具、开源项目、TVBox 与影视资源的一站式入口。">
   <title>我的导航 · 常用站点一页直达</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22%E6%88%91%E7%9A%84%E5%AF%BC%E8%88%AA%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235b5bd6%22%2F%3E%20%3Cstop%20offset%3D%220.55%22%20stop-color%3D%22%238b5cf6%22%2F%3E%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2306b6d4%22%2F%3E%20%3C%2FlinearGradient%3E%20%3C%2Fdefs%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url(%23g)%22%2F%3E%20%3Cg%20fill%3D%22%23fff%22%3E%20%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%2213%22%20height%3D%2213%22%20rx%3D%224%22%20opacity%3D%22.95%22%2F%3E%20%3Crect%20x%3D%2235%22%20y%3D%2216%22%20width%3D%2213%22%20height%3D%2213%22%20rx%3D%224%22%20opacity%3D%22.72%22%2F%3E%20%3Crect%20x%3D%2216%22%20y%3D%2235%22%20width%3D%2213%22%20height%3D%2213%22%20rx%3D%224%22%20opacity%3D%22.72%22%2F%3E%20%3Crect%20x%3D%2235%22%20y%3D%2235%22%20width%3D%2213%22%20height%3D%2213%22%20rx%3D%224%22%20opacity%3D%22.95%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E">
+  <style>
+/* ==========================================================================
+   我的导航 — 纯静态导航站样式
+   主题变量 / 布局 / 卡片 / 响应式
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  --font: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    system-ui, -apple-system, "Noto Sans SC", sans-serif;
+
+  --bg: #f5f6fb;
+  --bg-soft: #ffffff;
+  --text: #1b1d29;
+  --text-dim: #5b6178;
+  --text-faint: #8b90a6;
+  --line: rgba(24, 28, 48, 0.09);
+  --line-strong: rgba(24, 28, 48, 0.16);
+  --card: rgba(255, 255, 255, 0.78);
+  --card-hover: rgba(255, 255, 255, 0.98);
+  --chip: rgba(255, 255, 255, 0.7);
+  --shadow-sm: 0 1px 2px rgba(20, 24, 48, 0.06);
+  --shadow-md: 0 10px 30px -12px rgba(30, 34, 70, 0.24);
+  --shadow-lg: 0 24px 60px -22px rgba(30, 34, 70, 0.36);
+  --ring: rgba(99, 102, 241, 0.35);
+
+  --accent: #5b5bd6;
+  --accent-2: #8b5cf6;
+  --accent-3: #06b6d4;
+  --accent-soft: rgba(91, 91, 214, 0.1);
+  --accent-text: #4b4bc4;
+
+  --blob-1: rgba(99, 102, 241, 0.32);
+  --blob-2: rgba(236, 72, 153, 0.22);
+  --blob-3: rgba(6, 182, 212, 0.24);
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --maxw: 1240px;
+}
+
+html[data-theme="dark"] {
+  --bg: #0b0d16;
+  --bg-soft: #12141f;
+  --text: #eceefb;
+  --text-dim: #a3a9c4;
+  --text-faint: #767d99;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --card: rgba(24, 27, 43, 0.72);
+  --card-hover: rgba(32, 36, 56, 0.96);
+  --chip: rgba(26, 29, 46, 0.8);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 34px -14px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 26px 70px -26px rgba(0, 0, 0, 0.85);
+  --ring: rgba(139, 92, 246, 0.45);
+
+  --accent: #8b8bf5;
+  --accent-2: #a78bfa;
+  --accent-3: #22d3ee;
+  --accent-soft: rgba(139, 139, 245, 0.14);
+  --accent-text: #b3b3ff;
+
+  --blob-1: rgba(99, 102, 241, 0.4);
+  --blob-2: rgba(236, 72, 153, 0.24);
+  --blob-3: rgba(6, 182, 212, 0.26);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 背景光斑 ---------------------------------------------------------------- */
+
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.blob {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.9;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+.b1 {
+  width: 46vw;
+  height: 46vw;
+  min-width: 320px;
+  min-height: 320px;
+  top: -14vw;
+  left: -10vw;
+  background: var(--blob-1);
+}
+
+.b2 {
+  width: 38vw;
+  height: 38vw;
+  min-width: 280px;
+  min-height: 280px;
+  top: 18vh;
+  right: -12vw;
+  background: var(--blob-2);
+  animation-delay: -8s;
+}
+
+.b3 {
+  width: 40vw;
+  height: 40vw;
+  min-width: 300px;
+  min-height: 300px;
+  bottom: -16vw;
+  left: 24vw;
+  background: var(--blob-3);
+  animation-delay: -16s;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4vw, 3vh, 0) scale(1.12);
+  }
+}
+
+/* 顶部区域 ---------------------------------------------------------------- */
+
+.hero {
+  width: min(100% - 40px, var(--maxw));
+  margin: 0 auto;
+  padding: 40px 0 8px;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  border-radius: 15px;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 0.5px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2) 55%, var(--accent-3));
+  box-shadow: 0 12px 26px -12px var(--accent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-size: clamp(20px, 2.6vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.brand-text p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.ghost-btn:hover {
+  background: var(--card-hover);
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.ghost-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.ghost-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.icon-btn {
+  width: 38px;
+  padding: 0;
+  font-size: 16px;
+}
+
+/* 时钟 -------------------------------------------------------------------- */
+
+.clock {
+  margin-top: 30px;
+  text-align: center;
+}
+
+.time {
+  font-size: clamp(38px, 7vw, 64px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, var(--text) 30%, var(--accent) 75%, var(--accent-3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.date-line {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+/* 搜索 -------------------------------------------------------------------- */
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: min(100%, 780px);
+  margin: 26px auto 0;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(14px) saturate(140%);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow-md);
+  background: var(--card-hover);
+}
+
+.search-ico {
+  flex: 0 0 auto;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text-faint);
+}
+
+#q {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15.5px;
+}
+
+#q::placeholder {
+  color: var(--text-faint);
+}
+
+#q::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  -webkit-mask: linear-gradient(#000 0 0) center / 60% 2px no-repeat,
+    linear-gradient(#000 0 0) center / 2px 60% no-repeat;
+  mask: linear-gradient(#000 0 0) center / 60% 2px no-repeat,
+    linear-gradient(#000 0 0) center / 2px 60% no-repeat;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+#engine {
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 26px 0 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 14px) 17px, calc(100% - 9px) 17px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+#engine:hover {
+  background-color: var(--accent-soft);
+  color: var(--text);
+}
+
+#engine:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+#engine option {
+  color: #1b1d29;
+  background: #fff;
+}
+
+.search > button[type="submit"] {
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 8px 20px -10px var(--accent);
+  transition: filter 0.18s ease, transform 0.18s ease;
+}
+
+.search > button[type="submit"]:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.search > button[type="submit"]:active {
+  transform: translateY(0);
+}
+
+.search > button[type="submit"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.search-hint {
+  margin: 10px auto 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 5px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--chip);
+  font-family: inherit;
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+/* 分类筛选条 -------------------------------------------------------------- */
+
+.chips {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin-top: 26px;
+  padding: 10px 0;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(150%);
+  border-bottom: 1px solid var(--line);
+}
+
+@supports not (background: color-mix(in srgb, red 50%, blue)) {
+  .chips {
+    background: var(--bg);
+  }
+}
+
+.chips-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100% - 40px, var(--maxw));
+  margin: 0 auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.chips-inner::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease,
+    transform 0.16s ease;
+}
+
+.chip:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+
+.chip.is-active {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 8px 18px -10px var(--accent);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* 分组与卡片 -------------------------------------------------------------- */
+
+.groups {
+  width: min(100% - 40px, var(--maxw));
+  margin: 0 auto;
+  padding: 26px 0 10px;
+}
+
+.group {
+  margin-bottom: 30px;
+  scroll-margin-top: 74px;
+}
+
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.group-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.g-emoji {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.group-head::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-strong), transparent);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+  gap: 10px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  min-height: 56px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: inherit;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(8px);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease,
+    background 0.18s ease;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, hsl(var(--h, 240) 80% 60% / 0.55), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  pointer-events: none;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  background: var(--card-hover);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+html[data-theme="dark"] .card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-host {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lan {
+  flex: 0 0 auto;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+html[data-theme="dark"] .lan {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.16);
+}
+
+.card-go {
+  flex: 0 0 auto;
+  font-size: 14px;
+  color: var(--text-faint);
+  opacity: 0;
+  transform: translate(-3px, 3px);
+  transition: opacity 0.18s ease, transform 0.18s ease, color 0.18s ease;
+}
+
+.card:hover .card-go,
+.card:focus-visible .card-go {
+  opacity: 1;
+  transform: translate(0, 0);
+  color: var(--accent);
+}
+
+/* 空状态 ------------------------------------------------------------------ */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 70px 20px 90px;
+  text-align: center;
+  color: var(--text-dim);
+}
+
+.empty-ico {
+  font-size: 40px;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+.empty p {
+  margin: 8px 0 14px;
+  font-size: 14.5px;
+}
+
+/* 页脚与回到顶部 ---------------------------------------------------------- */
+
+.footer {
+  width: min(100% - 40px, var(--maxw));
+  margin: 0 auto;
+  padding: 28px 0 46px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 12.5px;
+}
+
+.footer p {
+  margin: 0;
+}
+
+.footer-sub {
+  margin-top: 4px !important;
+  opacity: 0.75;
+}
+
+.top-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--card-hover);
+  color: var(--text);
+  font-size: 17px;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(10px);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.top-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.top-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* 搜索高亮 ---------------------------------------------------------------- */
+
+mark.hit {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: rgba(250, 204, 21, 0.42);
+  color: inherit;
+}
+
+html[data-theme="dark"] mark.hit {
+  background: rgba(250, 204, 21, 0.32);
+}
+
+/* 响应式 ------------------------------------------------------------------ */
+
+@media (max-width: 720px) {
+  .hero {
+    width: calc(100% - 28px);
+    padding-top: 24px;
+  }
+
+  .chips-inner,
+  .groups,
+  .footer {
+    width: calc(100% - 28px);
+  }
+
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    font-size: 15px;
+  }
+
+  .clock {
+    margin-top: 22px;
+  }
+
+  .search {
+    flex-wrap: wrap;
+    padding: 8px;
+    gap: 8px;
+    border-radius: 16px;
+  }
+
+  .search-ico {
+    display: none;
+  }
+
+  #q {
+    flex: 1 1 100%;
+    height: 36px;
+    padding: 0 6px;
+  }
+
+  #engine {
+    flex: 1 1 auto;
+    height: 36px;
+    background-color: var(--accent-soft);
+    background-position: calc(100% - 14px) 15px, calc(100% - 9px) 15px;
+  }
+
+  .search > button[type="submit"] {
+    height: 36px;
+    padding: 0 18px;
+  }
+
+  .search-hint {
+    display: none;
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px;
+  }
+
+  .card {
+    padding: 10px;
+    gap: 10px;
+  }
+
+    .card-go {
+    display: none;
+  }
+
+    .groups {
+    padding-top: 20px;
+  }
+
+  .top-btn {
+    right: 14px;
+    bottom: 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-title {
+    font-size: 14.5px;
+  }
+}
+
+/* 动画与可访问性 ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+/* 打印 -------------------------------------------------------------------- */
+
+@media print {
+  .bg,
+  .chips,
+  .hero-actions,
+  .search,
+  .search-hint,
+  .top-btn,
+  .card-go {
+    display: none !important;
+  }
+
+  .card {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}
+  </style>
   <script>
     (function () {
       try {
@@ -57,24 +943,17 @@
       <button type="submit">搜索</button>
     </form>
     <p class="search-hint">输入关键词实时筛选下方站点 · 回车搜索网页 · 按 <kbd>/</kbd> 聚焦搜索框</p>
-
-    <div class="stats">
-      <span><strong>113</strong> 个站点</span>
-      <span><strong>6</strong> 个分类</span>
-      <span><strong>20</strong> 个站点图标</span>
-    </div>
   </header>
 
   <nav class="chips" id="chips" aria-label="分类筛选">
     <div class="chips-inner">
-        <button class="chip is-active" type="button" data-folder="__all">全部 <span>113</span></button>
-        <button class="chip" type="button" data-folder="常用"><span class="chip-emoji">⭐</span>常用 <span>10</span></button>
-        <button class="chip" type="button" data-folder="收藏夹栏"><span class="chip-emoji">📌</span>收藏夹栏 <span>28</span></button>
-        <button class="chip" type="button" data-folder="工具"><span class="chip-emoji">🧰</span>工具 <span>26</span></button>
-        <button class="chip" type="button" data-folder="开源项目"><span class="chip-emoji">🐙</span>开源项目 <span>21</span></button>
-        <button class="chip" type="button" data-folder="TVBox"><span class="chip-emoji">📺</span>TVBox <span>21</span></button>
-        <button class="chip" type="button" data-folder="影视"><span class="chip-emoji">🎬</span>影视 <span>7</span></button>
-        <span id="resultInfo" class="result-info" aria-live="polite"></span>
+        <button class="chip is-active" type="button" data-folder="__all">全部</button>
+        <button class="chip" type="button" data-folder="常用"><span class="chip-emoji">⭐</span>常用</button>
+        <button class="chip" type="button" data-folder="收藏夹栏"><span class="chip-emoji">📌</span>收藏夹栏</button>
+        <button class="chip" type="button" data-folder="工具"><span class="chip-emoji">🧰</span>工具</button>
+        <button class="chip" type="button" data-folder="开源项目"><span class="chip-emoji">🐙</span>开源项目</button>
+        <button class="chip" type="button" data-folder="TVBox"><span class="chip-emoji">📺</span>TVBox</button>
+        <button class="chip" type="button" data-folder="影视"><span class="chip-emoji">🎬</span>影视</button>
     </div>
   </nav>
 
@@ -82,13 +961,11 @@
       <section class="group" data-folder="常用" aria-labelledby="g-常用">
         <header class="group-head">
           <h2 id="g-常用"><span class="g-emoji">⭐</span>常用</h2>
-          <span class="g-count">10</span>
         </header>
         <div class="grid">
         <a class="card" href="https://up.woozooo.com/mydisk.php" target="_blank" rel="noopener noreferrer"
            data-title="蓝奏云" data-url="https://up.woozooo.com/mydisk.php" data-host="up.woozooo.com" data-folder="常用"
-           title="蓝奏云 — https://up.woozooo.com/mydisk.php">
-          <span class="card-icon" style="--h:356"><span class="letter">蓝</span></span>
+           title="蓝奏云 — https://up.woozooo.com/mydisk.php" style="--h:356">
           <span class="card-text">
             <span class="card-title">蓝奏云</span>
             <span class="card-host">up.woozooo.com</span>
@@ -97,8 +974,7 @@
         </a>
         <a class="card" href="https://yun.123pan.cn/?remember=no" target="_blank" rel="noopener noreferrer"
            data-title="123云盘" data-url="https://yun.123pan.cn/?remember=no" data-host="yun.123pan.cn" data-folder="常用"
-           title="123云盘 — https://yun.123pan.cn/?remember=no">
-          <span class="card-icon" style="--h:98"><span class="letter">1</span></span>
+           title="123云盘 — https://yun.123pan.cn/?remember=no" style="--h:98">
           <span class="card-text">
             <span class="card-title">123云盘</span>
             <span class="card-host">yun.123pan.cn</span>
@@ -107,8 +983,7 @@
         </a>
         <a class="card" href="https://abooks.hep.com.cn/h5/personal/center?state=0.719579970325567" target="_blank" rel="noopener noreferrer"
            data-title="新形态教材网" data-url="https://abooks.hep.com.cn/h5/personal/center?state=0.719579970325567" data-host="abooks.hep.com.cn" data-folder="常用"
-           title="新形态教材网 — https://abooks.hep.com.cn/h5/personal/center?state=0.719579970325567">
-          <span class="card-icon" style="--h:152"><span class="letter">新</span></span>
+           title="新形态教材网 — https://abooks.hep.com.cn/h5/personal/center?state=0.719579970325567" style="--h:152">
           <span class="card-text">
             <span class="card-title">新形态教材网</span>
             <span class="card-host">abooks.hep.com.cn</span>
@@ -117,8 +992,7 @@
         </a>
         <a class="card" href="https://yinghezhinan.com/" target="_blank" rel="noopener noreferrer"
            data-title="硬核指南" data-url="https://yinghezhinan.com/" data-host="yinghezhinan.com" data-folder="常用"
-           title="硬核指南 — https://yinghezhinan.com/">
-          <span class="card-icon" style="--h:337"><span class="letter">硬</span></span>
+           title="硬核指南 — https://yinghezhinan.com/" style="--h:337">
           <span class="card-text">
             <span class="card-title">硬核指南</span>
             <span class="card-host">yinghezhinan.com</span>
@@ -127,8 +1001,7 @@
         </a>
         <a class="card" href="https://ly2002.neocities.org/" target="_blank" rel="noopener noreferrer"
            data-title="我的导航" data-url="https://ly2002.neocities.org/" data-host="ly2002.neocities.org" data-folder="常用"
-           title="我的导航 — https://ly2002.neocities.org/">
-          <span class="card-icon" style="--h:158"><span class="letter">我</span></span>
+           title="我的导航 — https://ly2002.neocities.org/" style="--h:158">
           <span class="card-text">
             <span class="card-title">我的导航</span>
             <span class="card-host">ly2002.neocities.org</span>
@@ -137,8 +1010,7 @@
         </a>
         <a class="card" href="http://hao.uc.cn" target="_blank" rel="noopener noreferrer"
            data-title="网址导航" data-url="http://hao.uc.cn" data-host="hao.uc.cn" data-folder="常用"
-           title="网址导航 — http://hao.uc.cn">
-          <span class="card-icon" style="--h:19"><span class="letter">网</span></span>
+           title="网址导航 — http://hao.uc.cn" style="--h:19">
           <span class="card-text">
             <span class="card-title">网址导航</span>
             <span class="card-host">hao.uc.cn</span>
@@ -147,8 +1019,7 @@
         </a>
         <a class="card" href="http://192.168.0.100:9978/#" target="_blank" rel="noopener noreferrer"
            data-title="TVBox" data-url="http://192.168.0.100:9978/#" data-host="192.168.0.100" data-folder="常用"
-           title="TVBox — http://192.168.0.100:9978/#">
-          <span class="card-icon" style="--h:76"><span class="letter">T</span></span>
+           title="TVBox — http://192.168.0.100:9978/#" style="--h:76">
           <span class="card-text">
             <span class="card-title">TVBox</span>
             <span class="card-host">192.168.0.100<em class="lan">内网</em></span>
@@ -157,8 +1028,7 @@
         </a>
         <a class="card" href="http://192.168.1.1/" target="_blank" rel="noopener noreferrer"
            data-title="电信光猫" data-url="http://192.168.1.1/" data-host="192.168.1.1" data-folder="常用"
-           title="电信光猫 — http://192.168.1.1/">
-          <span class="card-icon" style="--h:341"><span class="letter">电</span></span>
+           title="电信光猫 — http://192.168.1.1/" style="--h:341">
           <span class="card-text">
             <span class="card-title">电信光猫</span>
             <span class="card-host">192.168.1.1<em class="lan">内网</em></span>
@@ -167,8 +1037,7 @@
         </a>
         <a class="card" href="http://192.168.0.1/" target="_blank" rel="noopener noreferrer"
            data-title="路由器" data-url="http://192.168.0.1/" data-host="192.168.0.1" data-folder="常用"
-           title="路由器 — http://192.168.0.1/">
-          <span class="card-icon" style="--h:100"><span class="letter">路</span></span>
+           title="路由器 — http://192.168.0.1/" style="--h:100">
           <span class="card-text">
             <span class="card-title">路由器</span>
             <span class="card-host">192.168.0.1<em class="lan">内网</em></span>
@@ -177,8 +1046,7 @@
         </a>
         <a class="card" href="https://www.jyshare.com/ai/" target="_blank" rel="noopener noreferrer"
            data-title="AI 导航" data-url="https://www.jyshare.com/ai/" data-host="jyshare.com" data-folder="常用"
-           title="AI 导航 — https://www.jyshare.com/ai/">
-          <span class="card-icon" style="--h:163"><span class="letter">A</span></span>
+           title="AI 导航 — https://www.jyshare.com/ai/" style="--h:163">
           <span class="card-text">
             <span class="card-title">AI 导航</span>
             <span class="card-host">jyshare.com</span>
@@ -191,13 +1059,11 @@
       <section class="group" data-folder="收藏夹栏" aria-labelledby="g-收藏夹栏">
         <header class="group-head">
           <h2 id="g-收藏夹栏"><span class="g-emoji">📌</span>收藏夹栏</h2>
-          <span class="g-count">28</span>
         </header>
         <div class="grid">
         <a class="card" href="http://www.mixtoolshub.com/" target="_blank" rel="noopener noreferrer"
            data-title="MixToolsHub" data-url="http://www.mixtoolshub.com/" data-host="mixtoolshub.com" data-folder="收藏夹栏"
-           title="MixToolsHub — http://www.mixtoolshub.com/">
-          <span class="card-icon" style="--h:49"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAACaklEQVR4nDRSS2gUQRCt7ulJJrsb424gIWuIEHGTCCIonowHwZtHf5dAIGJA/IIEFFTw5DXgQRS8+AFBBKPm6OcgCOaiB0FBXVQk5ONmd93s7PR0d/l6g8zQTA+vXr33qpTWaRiK+3OrD+aqcdJF5ISzgoVz+GBJZBxHykwe7p44XrSGBLO9+2T55r1mT1aRMMISMxE7ckx42AHh2DbW9JmThRMTQ+LT19r0tWVJnVIYss5DHIk2knwrQiuJwwqyrTuzw/LN+6ZuURAYNiCUEBIQpZpTrcHNHogSAGyciNdvK3JpWRNJKG2TWUWu1nC7dwRTR7Ot2ChUe21QSJLF4qKWlkEBtQIHlCSpKGSTqxeLuYxaqybNddCzZITgX3YBNPwnwOEoieNL5/r7e6M4sXt3RXt2hl0RvMDVhjsj2dchLHRySWxmpvMH9/fh1+SxgYe3R6/MDIRsyEflw/K8Xo0PUphEFPu4tD278GHt+48GVMQtd/3Gz5U/HCiLACVIGZPBgZtlBFWpiLOXf0+dLj99vqJCNXur/G4h3pTpcKmltlFAEbEQ3gAUWYgMQxkoHhvLvXy19OhxpdATGot8N7LyVSBiHxDaodLP3WUiNT+/8q2c5LIRm3YU7E3DZ6diWdrW5ZxGyN4RdgBNArnw0a43Q+WtWuG9+m3BZEsj3XJ8X89gUTTqFEoKMGoMg1wuYiXbW+XjoDAAwGwZEuMH+iRUXjg12JuP/9aN1tak1mhMg9KEDa7aWW3rtVah4M7PjObzHWK1mpKS5V/xi2eLn7800zRtbygUO++KuUOJ0sjmQ0eKw1szrN0/AAAA///AAnKKAAAABklEQVQDAE9dqlwnRNdaAAAAAElFTkSuQmCC" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="MixToolsHub — http://www.mixtoolshub.com/" style="--h:49">
           <span class="card-text">
             <span class="card-title">MixToolsHub</span>
             <span class="card-host">mixtoolshub.com</span>
@@ -206,8 +1072,7 @@
         </a>
         <a class="card" href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer"
            data-title="DeepSeek" data-url="https://chat.deepseek.com/" data-host="chat.deepseek.com" data-folder="收藏夹栏"
-           title="DeepSeek — https://chat.deepseek.com/">
-          <span class="card-icon" style="--h:285"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAClklEQVR4nIRTS2gUQRB91fPZ7MQEctGoqHhRiCDEEBS9REQ0WTz4iV4CYkDyFbxFvOhBUTzpQRMTBCF4cdWDJmLEzyIKXhLEg6A3CSIiEo1hP9PTXdZMXHcDig1Nd9FdVe/Vq1L452Jqa2M3Pst25V5Z6s/tLKulT8S5HEXxWbaTXf6XnExLIjZ1sr+uETXmO4yTRqPrYr8xyD28julMH7ZEERqmxuhJtc9viMSZAR5yCN3MWO7UcVHe6h2fgjCPliQz8dZgGc509HI/e5hwDFoF0rYEQabPXEwFakgXY7SEGJe1DMchbS1e5X/ikB/otelab0YXkZckszW12FhY4Cy19+odvu++TMjEjsLaMkcQf9k2FZATFvG2NI/tXh1OCq1zcdLI4IXmQperlDpqIjyGxR0h00yKD7gerTAhGyhSxQJ/dF3a7Nfzc0R8i5ViQXVq8hpdSlQgpg3W2kcTIzQ2OUz9WlOzDnFTeeQoVzAw50olZJRCk5dWlwU+6wiLhexkR4mQP0jRrriYsQpTo/RZoh+zGjeElpI6dJEjiCO6ojxEQm+2NIcPSYAsGdGSnipF7bu7sfJdlkIkzQM8+IqeSPMb5ZIjxbgvKgwIHpeZ7+aytFBuKiGEcTm/pQMeTaJK8+zt59Y2IF0I6Yg10IIw5SiqL+UxY0J1vtJYEkB4z0UWJ/yAMvsGeTym4bA92LAar32CCUO0E3HRTcX6IschStUtTeVG6ujhXjfFw5JxXqAu1AS0ShTQQu+qjXiNUKmV3+tFsdNSo3viF9O3VYNCvOc4b/I8DIqx04JDgf5Fgr3PG1x4NkKfYnRJnaonpnJdjLgoz22npaFTTY+Sxn9W1QTGzqw6RVtkD5uyc2L/ZYzL6xcAAAD//+1hzFwAAAAGSURBVAMA3lgxouzDH7oAAAAASUVORK5CYII=" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="DeepSeek — https://chat.deepseek.com/" style="--h:285">
           <span class="card-text">
             <span class="card-title">DeepSeek</span>
             <span class="card-host">chat.deepseek.com</span>
@@ -216,8 +1081,7 @@
         </a>
         <a class="card" href="https://work.trae.cn/" target="_blank" rel="noopener noreferrer"
            data-title="TraeWork" data-url="https://work.trae.cn/" data-host="work.trae.cn" data-folder="收藏夹栏"
-           title="TraeWork — https://work.trae.cn/">
-          <span class="card-icon" style="--h:10"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABoUlEQVR4nIxTvZIBQRD+eg2KSBVKJpN4GFIlFol4BJFAJBDL3N4LCCmhgEgoF8lQ5Wd3brpvRg23daWrent7+me+7ukOtNah4dhw5GQcxzqJfR8rv4hPATimXxWEZNJEYtLWh5T5xE6JogjsYJP8IbYZJAiCgGyiWBBwgD34mGyMVhzN6Xa7nR4Oh7herzBIErOlUimdTqfRarXQbDYFsWJnY8DhcKDZbIZSqYRyuYz7/S5BBq7AtqXRfr9HvV5Ho9Hgc1JsYM5ms3wDxuMx2u12Iuzj8YhKpYJMJgMXFzgj38KQHo+H6IPBAL1eT85GoxH6/b7YWGdf14fAa4gg4H92XK/XWK1WuFwu2Gw2WCwWOJ/PUpJPygW77NwkpRTm8/nTKQxDkbfb7XmZk4ozslKr1TCZTLDdbrFcLuGXJrUav9PpJL5eUyWBzEG1WqVut4tOp6On0ynl83m8D5ZBp4vFIgqFgujSSJ5p/vebyNL1430yuYxcLudeQnOCCK+z/+lIyv7wLnBb3T7ALhf9EyQ3Wx95k9AqvjGRBPLrznz/AAAA//9NvDS/AAAABklEQVQDAK49M/KQvYWbAAAAAElFTkSuQmCC" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="TraeWork — https://work.trae.cn/" style="--h:10">
           <span class="card-text">
             <span class="card-title">TraeWork</span>
             <span class="card-host">work.trae.cn</span>
@@ -226,8 +1090,7 @@
         </a>
         <a class="card" href="https://yangshipin.cn/tv/home?pid=600001818" target="_blank" rel="noopener noreferrer"
            data-title="央视频" data-url="https://yangshipin.cn/tv/home?pid=600001818" data-host="yangshipin.cn" data-folder="收藏夹栏"
-           title="央视频 — https://yangshipin.cn/tv/home?pid=600001818">
-          <span class="card-icon" style="--h:167"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACaUlEQVR4nJxTSWtTURT+3svLs5kntHXs4AAau7FIRSxFKm4U3CiBgghKFnbRraDgrxARpRZiBXdFoehaKK0SERRTxCRtNCY2bUoSbKY3XM+9GXh0JT3wvXvvueec+53hyYyxCUKSYBCaBK0DQ9MErLo2uO0a4YpEn1UAAwRGkPB/0rHd4AGM9qHlzOhOkmDW6ygtLYqz//wFyD093TtrEJk+mvVlU9fBDAPlD8v4ejOCL5M3UFp8L3T8ziLcR1Owg7Zst4vVqFfBNA2SXYXsdEGy2QR2iMRTaNBGZaYpKGafPEL5UxyK14vQpctQfH40C+sovJmHb+QsDk9N0ysycefkocvdUKRgRPH37AxysTmYjQb2Xr2GwNg4Cq/nkZ97hdzLmLBrOwtRRDXIsbn+R1ANjF9sVcjQUU0loXg88I2ew/b3FezZ14u/iW+wh0JQaS/S4ikU3y6oiem7cB0/gfDMC9jcbhTfLSD58D5sFPTk46dwh4dRTaeQiN6CViph6N4DHLgd1QWD5uYG6j9/tdsE8arat1+wMg0TeqUigjr6+8m5jNpqBrW1dCt1zqCWSqrZ58/gGByCY2CQDNJo5HNiFuzBILxUPK7TtoqELciqit7rEbhPD+vdLnSKEp8YoxlYQl9kktKJCV1iKop8bJY7YHT5s7WNIgXGqfNBYbpGhXTSkUHxB4SOC68DF3sgSPNRh6woVECZt45xBny8qIdM4mO6vZJANfkDnjMj6Dl4SDg28nlU4h/hPHoMrlNh6yiLGmRoPYLd/UybfCKihExbqcMwdJp5HaapizMH7YWO7to6bpsl3PkHAAD//+gX7bcAAAAGSURBVAMA1alXFJ5hW8QAAAAASUVORK5CYII=" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="央视频 — https://yangshipin.cn/tv/home?pid=600001818" style="--h:167">
           <span class="card-text">
             <span class="card-title">央视频</span>
             <span class="card-host">yangshipin.cn</span>
@@ -236,8 +1099,7 @@
         </a>
         <a class="card" href="https://www.doubao.com/chat/" target="_blank" rel="noopener noreferrer"
            data-title="豆包 AI" data-url="https://www.doubao.com/chat/" data-host="doubao.com" data-folder="收藏夹栏"
-           title="豆包 AI — https://www.doubao.com/chat/">
-          <span class="card-icon" style="--h:249"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAADl0lEQVR4nFSTW0xcVRSG/7XPZQ5whsGBDnFwBgkxxaBNLylg7JBWkmJJQxobE41oE9sItWJimrQvVtOHpmhi4qUhbTQ++GIUNbGtaZXWC1CBAGpIpQWxXApphxmGGZjO7Zyzt3tqTep6Wg/7W1n7//+lIl9CEIhEvh24YYWKTPU127LqF/6eDhQUmby8MhBxHFyxk/YHDdXawP0M4V6dGxWFFUGnS9WUQ9eHh9jX3ScRmZ8VTNWxqamFtmzfhUfrGjgRugd7bh1tb/en8hwJOen8GAr8Aecb7zqlefTSCD9z5GWuCocVeTx0eymKSCQqSsxCXt/6HOt85z2WSuL78VvhvS9uKE8xkmtUBHmXu1hpXprPZXs/ex9wLMVT5qPwUgRBXxladj5F3tJS5fIXn+JSz9ls6To0ry/znsyz6tCCaBCcdyST4HN/Dmuz166SYbqRWI7i4N5W2tPWBsPrFT9fuIg3j5+g6fEhLZFo5QpTDv62YH3OdAUdqsI0boNNjfWTFE/EE6tUXx2knS27hGYWi3RshZ6sr0Pn/jZM/jFCqTXOdRdT5ZQOJkiEbBvCyWX53NQ1ZB2HShQmglUPixszM2QnYkS5jBgd6Kegz4eaoB+JtSRzJCNtaGS2hQCXBmZSCUrEY1CEQNmDfjrRc4HGpudRUGAgthyjM2d7xa+Ts9gRaoRu6GTnpFQ2Vaj3XCRwmQMJW7aDbVUVomnzRtrYUA9b2qi6DBSrCh6vqaFNfreI5mJY1f2kQkBVVSxKvFI+EkZhoRSWoGkKtb30PGxSsDo3C9PlEqfePkLhcFSsutywDY/QFIARbjKZgz5NBymqzu1sBk42jW+HRsTgLz+JXC4De3FeOPFlGp+cFN3f/Sgi1SGkWRFcej5D1K/sf+NYWIqxj5gKRXeRTCIZlbUiBYP5ssvC8JXTeOSOOH7qY6Q1k5pan4FlcaEo5Fi2dehulEdviw+LPeiMrwAuF+D2Asm/wsK5eJrsTFZEtz6LkvW1KNJ1SqdhlZRCu5PER5t99PrdKP8wjsJyP74yTTy9OLvC+y6f50+4c6xp62NyOUaDEzO868tzTu2GOuWFVzvzzvXenMee3VuQ/t8xgU+923W4/ZXrV3/XAoEAtocaxQMeD64MD9Po2Bgcx7YOHD52eve+o2/tqKL4v/b9Z6M80HzjdhvbHgo+ciCTSobW1pIBCclvuRZN0+xjuv7J1MRE//3MPwAAAP//AYGoxQAAAAZJREFUAwDe9qN7g13tOAAAAABJRU5ErkJggg==" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="豆包 AI — https://www.doubao.com/chat/" style="--h:249">
           <span class="card-text">
             <span class="card-title">豆包 AI</span>
             <span class="card-host">doubao.com</span>
@@ -246,8 +1108,7 @@
         </a>
         <a class="card" href="https://yt.tyjrpx.com/Index" target="_blank" rel="noopener noreferrer"
            data-title="烟台人力继续教育" data-url="https://yt.tyjrpx.com/Index" data-host="yt.tyjrpx.com" data-folder="收藏夹栏"
-           title="烟台人力继续教育 — https://yt.tyjrpx.com/Index">
-          <span class="card-icon" style="--h:107"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAACQUlEQVR4nGSS227TQBCGd9frQ+o4iXMOTcKpKVKBUg4CIdQbQL1BqJweg5fgCbjglgfgKghxxwsgtaqEQJHaAgIKcojTkKRuEseHXWbtBglYS6PZ9Tc7OzM/5dHCGINFCLHIShhHPoKPRH4MgKUxh6IwgRKxmwQCSlAmwlgEoCOKxh6LomFtdtDnnsNGbcQZ1it1M3W9gglsIkCkYozFoT7jzfdtw3q1+uuF5FoYEy4XNvMPfpQerZ+vGqoknkQIiWmIbH6wFTZcwB93xynt5rPE2vOdoFjyPxXo4GXL9kO4FwNKIZdEyE7n4O0X+3Wra7kPby+WniRPyhJ6mqo1t9rpd9375/iFUmKlaoaMHWXY7jhb3wdfuw72eusLGHlDbzS815DUcP9n39n4Nti2D4OQQREEuuaHvONMbWeqqHTqMssJluezK7Xs/jgcjEJFk61D+Ot6AQNYdAmazYVFDHFMyZVaRpFEQy7Op1WVBgzNGNFfAjUoEinoSiGpBgFLarSe0TjUh3Atk8jqSugHZV3J6xpgAJN4iotF41I1DUdzilQzk2jcDR0rb2i5hAyhV4+bjWJSphKkoEDDKM6UjNXT+b3+5GDkmnOy33oTun3t8uNGRqkYxRuncsuVdMjgekxjkVCC7i6Vx17YG027Yy9TvyWxoD/x184eQ5jcWSqrVLxH9OjPpKEDUPTG3mDXdjCRhRCYfyKnX6ubsgTY39KYzRuJ2XM+dH3OUGqOEhDITM4xhv+XN/ixpOGE8X/l/RsAAP//yxN2QgAAAAZJREFUAwCoFkIrSOVRgQAAAABJRU5ErkJggg==" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="烟台人力继续教育 — https://yt.tyjrpx.com/Index" style="--h:107">
           <span class="card-text">
             <span class="card-title">烟台人力继续教育</span>
             <span class="card-host">yt.tyjrpx.com</span>
@@ -256,8 +1117,7 @@
         </a>
         <a class="card" href="https://teacher.vocational.smartedu.cn/h/home/" target="_blank" rel="noopener noreferrer"
            data-title="国家智慧教育" data-url="https://teacher.vocational.smartedu.cn/h/home/" data-host="teacher.vocational.smartedu.cn" data-folder="收藏夹栏"
-           title="国家智慧教育 — https://teacher.vocational.smartedu.cn/h/home/">
-          <span class="card-icon" style="--h:320"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACjUlEQVR4nIxSW0hUURRd5z5mGtOxLKGISiiJoEBKgvqIIBF6GwV+FfT4iCCLXlQUSEFZRh992IPQHkj/QQ/KMKiUIAKhIlIyCkooB0dnnLn3nnt3686gBJPhhX3PvefstfZeax8L/3lE1lj67ezDUOiyq++/+leOMSF6vyyMNzxeKb5XJY5u1S+3b5w8QYOsYtV2Txlrzazji+tVak+3uc/rDsijddGJCRrFwEGpD8GwsCIwDIHjAY52lKtj4urLnlLn5VlNaSFBoxQjjeME3oSJeVzFsAKFrDZJ8Ek5/gmSDInj79MjdlUhQRabWPkcwUMEX+T6GzZ33LADL7AxfIcdtJDM0L62CglMzEC4beMUv29z9XP/WQ+S1cBA1lcZ9ycJKEuPw6y/CIRvn5TfofkdUitWcDVUMNalFlEwlFBaQQdWrmI3ox/RPHVgwkikYmZyNGrcHayN+Up3RL3Mlag/PDgGG2fCBalACjORRDmKMB/TcEa50r0k2bfMVrr8vVvZ5Yr11VbBx5JI6k0iHn+HRuXmJRyTSgxiFwLUUXsFaTvCKSiNYKqR9i3lQ0wSG1jqwdiTQDyJETzAEWk2cVrWU/8txmYm9BDcjFJ0UsZW2/aefghq3Xr7oekra8trtfwe83pYZAELbGBUG0y8yqjAFBxlbEOzasV0fAk9MGhsLJsOYs6wNMVODvGsF5dUGyXuYO5nxmKLrxKK6OQlaqGm/HzCGYQm0n1x/QzHk8JoGQ8Seb9iFCz4xmi3WP0Q02to2lwe9ecSIvk8LRHfzPxqciKzijHQl0Y4xGvMFKzmzMLOn+SncJ0mmphDYC924gev0SIa+oJ+tGC3Ojs+qRtSxGJl3B/FXpVr5w8AAAD//4QTeegAAAAGSURBVAMA7uANuFk0yDYAAAAASUVORK5CYII=" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="国家智慧教育 — https://teacher.vocational.smartedu.cn/h/home/" style="--h:320">
           <span class="card-text">
             <span class="card-title">国家智慧教育</span>
             <span class="card-host">teacher.vocational.smartedu.cn</span>
@@ -266,8 +1126,7 @@
         </a>
         <a class="card" href="https://www.qlteacher.com/" target="_blank" rel="noopener noreferrer"
            data-title="教师教育网" data-url="https://www.qlteacher.com/" data-host="qlteacher.com" data-folder="收藏夹栏"
-           title="教师教育网 — https://www.qlteacher.com/">
-          <span class="card-icon" style="--h:298"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAC5ElEQVR4nFRTW0hUURRd5zH3jtZEGhFjEvYAI4qUioII7PGR9VlZQUU/9V8RQRRERFCYRB8Jgr8VWGERCP0IqSSC2iRGZRr4KFI0H+OMc+8957TPvWPZgTtzZ85Za6+91zoS/y8GGHqYRlVrfOOm5MVEIl725Xv6WbZ5a1d0xPBw/x9gcYVAE74e6dkJHrsP7uwHk7TlTUIH9/Dmdh3QpJaSsCVEBtUDLsT8JYDfhCgohMoGAJ1jUkLEgSDXCuVfQUtF71IFYVlW/aECgtdBFlZBZSxdQLsif0bDGE2kEkbPAN5dvN5Wa1WECooOtFfPLF/xyjA3ZoKcTxBJDyMSky9D77aO0mCk3ikSCMabUXn2JDeNjYnzrKNEGydlwMEYYqTJRICly0RiRUwgjd9Y1T+L7UMl7KIxsevJosYxfwWO7nkxOe2sPs/1wkqtctQ/E3kl1I6hOSwDMuI9dt5/h931O5DBDd7AmD+TEyObMHc21bZ3y+nRp3c0L2hncrmMXIUH6UoErgc19xDn9rahqv4CfLGeJvM1nEFfcXENlXriMiZ4kB4edEvvHdrXXgJ/6ipiyxzM57qwtusxjp85QnQ1cBwgrV7ihDomLYEXBD2OEDpjxy4T6zb4E4+G3pZc23B4qApzohQHz02gvLMOWlYSgQ+hyB3zzWK5/RicnR1mjP2QpEDpIMhwyY1bXGuayhhaSp+zss67VLUSGePRLASsT1yn/hLUkAjyOeXYjokJWnsuhxnBms2YTq6j+W1FRqkoF+RjYBQUukMCk08jOdcto2/ymnFDThbC8+D+1DYA9r/QS2FskV8YxbDFyaZIhTKMDRhbnXMVhccC+OIl0QSz2VeQ9CswfbiMbEjwKUoIAt//OAdkE0BBVmsUUgQIY0VxrYMExcv2LhAnggXTkc8Wk7fC2wJUpNP9n8vLT7Fkcr91ZIFDxsemulDQO7Fj1a4HMemsprZUWs2P92dTDYs36Q8AAAD//yOMQZMAAAAGSURBVAMATRc5axKRaxEAAAAASUVORK5CYII=" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="教师教育网 — https://www.qlteacher.com/" style="--h:298">
           <span class="card-text">
             <span class="card-title">教师教育网</span>
             <span class="card-host">qlteacher.com</span>
@@ -276,8 +1135,7 @@
         </a>
         <a class="card" href="https://dbxio.com/cn" target="_blank" rel="noopener noreferrer"
            data-title="DBX - 25MB，管理100+种数据库！" data-url="https://dbxio.com/cn" data-host="dbxio.com" data-folder="收藏夹栏"
-           title="DBX - 25MB，管理100+种数据库！ — https://dbxio.com/cn">
-          <span class="card-icon" style="--h:299"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAADTUlEQVR4nGyTW2hcVRSG195nnzmZy0kyTZtM2pIUIwipWExrxRpRjBRRaCQvtgFFY0AUb2B9KFXsiyg0LwWLt4eaioJIBSkIDaI+1JQOTEBEq1ijJKUdbSfJXM7ZZ1+X+ww4iLhgXx7W/23W+tdm8J+Y+AQHYgbDHoUBNJBFY4w1WKOGrd4qKivvP71H/TufpBsikr2fwrQmOK043A4IRULARwueW2gVajQkJhQue5ac68H45HfP5692AHfMm2dlkZ6UNQDLHVAbJwMDSIh7naYnWkrQ5dKME3H4SQnY/ccxktAUYARdYTVcoByuoXZCcAUQz0dNGUhiUSAgtxqbVtqGe0DaC6nY3QhLAatVeZeWHoRGfdDdnfGBmAJjlErj3ScM3Wm5FdaQjOcTllFw9ODPl+a+PIJ95TdJrQ0QTVuMMLN/vdq8h6hmnWi1Rkn+2uYsf6c4UnpEMvoAUdjKaXPIcFH5eGj0YiGyFSedbQN8YS4QrmfAsqxrmus8lqxVo9UG32uav7y2ddctS4WAnP59w2Ys5MqbAbZ3S/wh1bYBYa/f8G3rrUh6QyJu7TFClFBZz63eNUHn8Nz5qeTO8VHQ7KOissEmSvUWDUEHsLaWPKh04VGm6mdDZs4yj8U+IUryaKkR6STfF/pa4YxrTuAAouRD0E/oYgeAkeQJdhexZR4nwhkjk4Qg6qw1lfGB3ORXn43U9x/HcnUZTg/43kN5ZV99e947kWrbNhZ7gjNdfH2RJFJgopxN2GU31gtR0967uHL927sPnA8XXiHRGN94Ki/t8VPz3huphR1Ak8vxXJdeKoV4pCcTv1vw9ZnR4Vx1sM93Y4j1y0lo07wffy0c9arkxZcP4mNunDCFtAG8ngyvJz3P3YjkC4JkbnZz1wp7czDY37U8NrJt+s+FXdFt+/jrvZQd7qU271x479QsTqWQdg8CDVek4KBis0MptSPRHlys1JpgWg/DpYmrm6ZqL93QeGyntMv9gXfTthxkA89OOunnbcBwlp1Yia9nOOhDWifbiaVycIt+YvWbiaWtTzYmhfRm/UDcP0HU9xtx+KF1bhAZH+58pn/iwMwXYXl5aDejPL7y9b5yWuPQM/GYn7erv82Ff8H/xN8AAAD//+Cv1LUAAAAGSURBVAMAHMDBGPyPa1AAAAAASUVORK5CYII=" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="DBX - 25MB，管理100+种数据库！ — https://dbxio.com/cn" style="--h:299">
           <span class="card-text">
             <span class="card-title">DBX - 25MB，管理100+种数据库！</span>
             <span class="card-host">dbxio.com</span>
@@ -286,8 +1144,7 @@
         </a>
         <a class="card" href="https://github.com/j4Uq/TVBoxOSC/releases" target="_blank" rel="noopener noreferrer"
            data-title="TVBoxQ下载" data-url="https://github.com/j4Uq/TVBoxOSC/releases" data-host="github.com" data-folder="收藏夹栏"
-           title="TVBoxQ下载 — https://github.com/j4Uq/TVBoxOSC/releases">
-          <span class="card-icon" style="--h:318"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACqElEQVR4nGxTz0tUURQ+98ebN/5gZGa0CaE0e/4qJGijgS3aRxCtWuQialMUuAmUglbRogiyjKx/ICiKtkZhrQyKJCufxugkKpaTk1Tqm3vu9dw3IzMMXmbgvPPO953vfPc8CYXD6G9s0OR1HBHCOccBjlFiN6UZA7akgb3WWj2am/k6DmWHlcVOS0fXTUpcYJxHwRj6mZCUMcvBwGizTqmhtP95gNJ6m4CaeQSOPpXSOa415Qu4Mv7SMxcclMo/S09NnqYECvu2pb3xdiQS6VNKvUKDV6ldPWesQRu9RNAcCXBIzzgqHCDy6kjEPRGL17ur2Z+jrNnr7BFSjgnpCJUPHqb9yYtEKtvaDqWC4E/W9kXXTcz7/gqFQUt71x3pOJcQ85sqj72SC3GeZo4YjVawoiKrCqenJxbK/FksziPICUVjCsZ4Nef6LCmFo9YtTQZt5NV9Cy4Wsx3MRgX5YdD412JotF5ugDWGFoP5tZCemi0W6jLntl0MnzO+/4OCRYsg3D5u2U3B9ppEwquq6Fx5WCqVilJxzITrAcKOkLF4kpOsTTrdxU5yhxFszrh1yR4C7SruSIYD6nfAQyH/HCkfN7W2dkLBzMoR1F7vwEFHiKGQkViI4y1r8joPSyk/aGPuUm4P3cpJrfGFRn19dvrLhC0OgY68QoBTVFNjyazviNjNM9+/fTQGH0ghLgdBcEOjukX9av9vqrVS+2CDZuizYBK+Tk2kAX2PvotPVjtPY9BP9zjmRt0ntH3vKR5czvjbNwLzSi2QwmUbCyGqUKmXabU5aLFlRjVH97fHRrjkZ0g+ZDfW4rm5uZx9k/C8WFxW0UpzpPFGaFv7KR2EhCWXc2o1u/y8rr7hDbmzsoTBKORy1kxY/52AeNJxUZlrszOTw1BaNtgCAAD//2yGulAAAAAGSURBVAMAJsVHc9JrNmMAAAAASUVORK5CYII=" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="TVBoxQ下载 — https://github.com/j4Uq/TVBoxOSC/releases" style="--h:318">
           <span class="card-text">
             <span class="card-title">TVBoxQ下载</span>
             <span class="card-host">github.com</span>
@@ -296,8 +1153,7 @@
         </a>
         <a class="card" href="https://github.com/dashboard" target="_blank" rel="noopener noreferrer"
            data-title="MyGitHub" data-url="https://github.com/dashboard" data-host="github.com" data-folder="收藏夹栏"
-           title="MyGitHub — https://github.com/dashboard">
-          <span class="card-icon" style="--h:318"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACqElEQVR4nGxTz0tUURQ+98ebN/5gZGa0CaE0e/4qJGijgS3aRxCtWuQialMUuAmUglbRogiyjKx/ICiKtkZhrQyKJCufxugkKpaTk1Tqm3vu9dw3IzMMXmbgvPPO953vfPc8CYXD6G9s0OR1HBHCOccBjlFiN6UZA7akgb3WWj2am/k6DmWHlcVOS0fXTUpcYJxHwRj6mZCUMcvBwGizTqmhtP95gNJ6m4CaeQSOPpXSOa415Qu4Mv7SMxcclMo/S09NnqYECvu2pb3xdiQS6VNKvUKDV6ldPWesQRu9RNAcCXBIzzgqHCDy6kjEPRGL17ur2Z+jrNnr7BFSjgnpCJUPHqb9yYtEKtvaDqWC4E/W9kXXTcz7/gqFQUt71x3pOJcQ85sqj72SC3GeZo4YjVawoiKrCqenJxbK/FksziPICUVjCsZ4Nef6LCmFo9YtTQZt5NV9Cy4Wsx3MRgX5YdD412JotF5ugDWGFoP5tZCemi0W6jLntl0MnzO+/4OCRYsg3D5u2U3B9ppEwquq6Fx5WCqVilJxzITrAcKOkLF4kpOsTTrdxU5yhxFszrh1yR4C7SruSIYD6nfAQyH/HCkfN7W2dkLBzMoR1F7vwEFHiKGQkViI4y1r8joPSyk/aGPuUm4P3cpJrfGFRn19dvrLhC0OgY68QoBTVFNjyazviNjNM9+/fTQGH0ghLgdBcEOjukX9av9vqrVS+2CDZuizYBK+Tk2kAX2PvotPVjtPY9BP9zjmRt0ntH3vKR5czvjbNwLzSi2QwmUbCyGqUKmXabU5aLFlRjVH97fHRrjkZ0g+ZDfW4rm5uZx9k/C8WFxW0UpzpPFGaFv7KR2EhCWXc2o1u/y8rr7hDbmzsoTBKORy1kxY/52AeNJxUZlrszOTw1BaNtgCAAD//2yGulAAAAAGSURBVAMAJsVHc9JrNmMAAAAASUVORK5CYII=" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="MyGitHub — https://github.com/dashboard" style="--h:318">
           <span class="card-text">
             <span class="card-title">MyGitHub</span>
             <span class="card-host">github.com</span>
@@ -306,8 +1162,7 @@
         </a>
         <a class="card" href="https://lyldqiang.github.io/ly/" target="_blank" rel="noopener noreferrer"
            data-title="我的导航站" data-url="https://lyldqiang.github.io/ly/" data-host="lyldqiang.github.io" data-folder="收藏夹栏"
-           title="我的导航站 — https://lyldqiang.github.io/ly/">
-          <span class="card-icon" style="--h:56"><span class="letter">我</span></span>
+           title="我的导航站 — https://lyldqiang.github.io/ly/" style="--h:56">
           <span class="card-text">
             <span class="card-title">我的导航站</span>
             <span class="card-host">lyldqiang.github.io</span>
@@ -316,8 +1171,7 @@
         </a>
         <a class="card" href="https://www.workbuddy.cn/app/conversation/2116287601088909312" target="_blank" rel="noopener noreferrer"
            data-title="WorkBuddy" data-url="https://www.workbuddy.cn/app/conversation/2116287601088909312" data-host="workbuddy.cn" data-folder="收藏夹栏"
-           title="WorkBuddy — https://www.workbuddy.cn/app/conversation/2116287601088909312">
-          <span class="card-icon" style="--h:252"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAADZ0lEQVR4nExTW2yUVRD+5pzz79/d7m6327vQ2goPErBt2IcmlUgCokYjGmJ8ksQQNfqAUR80gRj3oQSNkQbigxcovGj0QVGiiQSNMfFGbGttKZaLIdXF7rbCbpbd/Xf/yznObgNhkvMyZ+b7Zr6ZUbhpxhCIDH453g8VehZC3Me+TQD7CPPQwQ+4nj+GB/deMRxL9Vg2wu02/dGLnLgfoVAnPA/w/VW/UiB+b3cPXk/CGtvTNjBuwCAMLpBOi0bQ2ePvIRo+zEydKJc8uDUNrY1gOlRL+gm73d+d6EtuSfYdem7x5/frycakxWoFv028jET8EAo3PPZLBhf1dkSjwEalOLVuG90TbtW2UMG/lrB2z339yvzgrnGJqaPr+f9jBL7FjJxhZL0/giYTuGR8h7Yn+uj5jruNZ7QIuPW7ZNhElBw980jXp6SmJ940Efs1c6Psg4Ssk+rAJxiNkWgPdrUO4IH4GnRZYbSoJhMhWSfRXKE4Vy1MKN8vjqBqG2hOYm/9r8uOYX9PCo8nBhCVCiGSYHaczP9F8841rLHjeCzRbzbYLTvpoYtfFSLKihe8GvJBDREIGls7gsFwEoEGmhngp3IWB5cm8X0xw+RBQ5RuBvngzm2gmfJy0KrCxJI3xBI8nWahEOb3t1vCO7kpHP3vPBB4q0NnfWxho2ZcdFixolr2ndmOptiQ53taGMi4DKFqAry7PINxTs7WCrCkzfJo3N8yAJ4CncxfCMKRqFhxCjNqylk5PRxfOywpYGVDZq6ygr2LZ2i6dJXLkWhWFlgBBq3i1Z6UuTfah83n/jGXpUNtUv8qf3y0c3E00f/0pkhHyNUBdl7+XMyVMyakbGrmkQlObGZ2RY7Ju0V6sj1FCdvG6dzZSq9SL4ja1rFLv1dyR0JMN1lZ8haqy1pISUklzeTGZ8xL3Smj9TXTLzUtlGf1sew37rz5U3Sh8Nbs0OsXVNoYsSOTOcCHsyURa9sK8iENWJGSsEnQvjt24I/ilCl4S37CktYX7qmQk3M+WUidOFAvUKSJ9Ghvr4Ns9mHhVA732tG8igpVpbJ4I/MZwwW0MdYi2qNVq1M6+fXV6r5vh088xRvDywR98xpvLX3q0pF1F4u5PUnhbo8bd8NQU1zo4OqVGNW+S7qlDw9u/vL87Qf8PwAAAP//lDmaAAAAAAZJREFUAwDXDIG85LRFhwAAAABJRU5ErkJggg==" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="WorkBuddy — https://www.workbuddy.cn/app/conversation/2116287601088909312" style="--h:252">
           <span class="card-text">
             <span class="card-title">WorkBuddy</span>
             <span class="card-host">workbuddy.cn</span>
@@ -326,8 +1180,7 @@
         </a>
         <a class="card" href="https://www.hao123.com/" target="_blank" rel="noopener noreferrer"
            data-title="hao123_上网从这里开始" data-url="https://www.hao123.com/" data-host="hao123.com" data-folder="收藏夹栏"
-           title="hao123_上网从这里开始 — https://www.hao123.com/">
-          <span class="card-icon" style="--h:287"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACSklEQVR4nJxTQUiTcRR/779vtkTWGjuMGG4phezgocTMOkUH8VArYql06NSpJIeUo9FJLHcIk04R0UkGitAM8RiyZOi6RIcRZrLFkAhnLhpt3/de75tsLPVQvsv//d///d7v9973Po2ZEQ5ggVinBwj9GvynXY6d6RXSkLgXADjzzwWuTHWd0pEmRW53LYjwCqstTCR9bb+tltz905+364HB6aAqGl8iyBiRaz3hhk2jtkqBp4njnQyclCAxwDygig6dW0sEp7ttRV2PCcOlPZIUB+LXV+KVAs/ft9p/FY3vdQxEoCbeZl1+8Xt2Y5Fh9PXA8sMdv9rCO+9LYLxZTVrdaoJMoXEPMTBMxgeW79aE1OKKzB5NFVDUFWQLh/fBcrQeXCmQf+DryYd9z4bOZnMWUBcl9qlQskryX+vxTVKvzfWvjOwuqsDAPsluNy93zq99KKGt48ghY7DJqi9pwItSZlimfTLen5yFfQw3R7xzzOCWxFW5t8u54Hi8Pvwj7HUw4W35Kl1C45FhvUArvoEyjEqsgYTcQnRPCbtTQG4L0hNRPSaPoe1wawcxpsQnA2x9MnWb+MeoDItClhaCoLmFhlIxc4hORpy1P8qkUEHOlEVAN+TYODq+PuYaT/8UsFMIWyTmwQaa2tGuMkLs18xHRbRZCRpor8yauSSPrq1IS7NB7BYWh2ziR0a+yiXVDIMnvmIjByVnXiFwmhBmTLymtCXBL1iVNSqFU6TTDBL0yn7I0lBCUgKsIJRvLMt2chKRb+FBf+eq/QEAAP//KdufjQAAAAZJREFUAwBhZ/XB/cjBcwAAAABJRU5ErkJggg==" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="hao123_上网从这里开始 — https://www.hao123.com/" style="--h:287">
           <span class="card-text">
             <span class="card-title">hao123_上网从这里开始</span>
             <span class="card-host">hao123.com</span>
@@ -336,8 +1189,7 @@
         </a>
         <a class="card" href="https://api-docs.deepseek.com/zh-cn/" target="_blank" rel="noopener noreferrer"
            data-title="deepseek开放平台" data-url="https://api-docs.deepseek.com/zh-cn/" data-host="api-docs.deepseek.com" data-folder="收藏夹栏"
-           title="deepseek开放平台 — https://api-docs.deepseek.com/zh-cn/">
-          <span class="card-icon" style="--h:143"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACmklEQVR4nIRTTWgTURCemX27SZNWL1YEESmiaHuzhx70EFTEtlYRTVFQUA/SVj14EotCPdkeRFBr24jgwdt6EWttoIdQJBcFkUKtoCiI+HeoYpJudt++cbZpIBGhA4/Hvvdmvm9nvo+gLhhl0fKeZistq3JWe18fWH+BDKvGyts0ELhgsHJQSew886cZ7cYNbGCRFLQ5cdhX8gI3O26/7OyHDjJh27MJ9aC2nIqS9/TxxoTiW8CwF5ibhJdPiMllfmw/it4g8nYVtzJdA+Gmkqa7SQs65Poo9pzjdax42olje+AJNgo1RGDDIREYBpzTPvSCgbKTgM8sXE3IH2NJbCkX+A2xMlcbGrE91ACWgxS1hZnlC4QxW3YMdsqaDQhIe3BaUI1lYYtfhNdG+73yC3BsqQjXBGFRsHdLdo9lYzLUrIlQ+Z6gEGxucDBvQpMRRmgYb0z+lBw3HgpdWu8H8HhyDEcnR/GEZmHjc9ZSqKK3yDzne3p/1Ox4gq7LhkZDHlwMUylW0czZVuZgaohVays702P4buETHjYBPBVkQqKTrOy1ocY70prAGP4FHryKJpDLoSZmnEXAs7kh1PO9oEGqvn+O5SUNp7TmD1FXFJgpIr4iDbSlP0+mHuK3qh5IB3rEjuGO7n6+DENoIOdyZx/vmsngb6PxeCQQIrIFvanswYJv0WCtDih7357xPTOSWAPD3efDwVQqjRaZ/iOXOB8yfAnKcEhYlGXMEeKLoAClWvGtaB+NJN+OxemiaOG73FBDEpu9IhdEUOPahFuERUwKbdUab07dw4lqkTpzdA3wAWXBBZn/NlFlCQl/MJi3QUDD2Qx+bU2zM++i/x8zVU1SoRWNp9plWCXq7RnZVxxW68rI0u4/Z7XxFwAA///8O8DrAAAABklEQVQDAEosP4DG+sWvAAAAAElFTkSuQmCC" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="deepseek开放平台 — https://api-docs.deepseek.com/zh-cn/" style="--h:143">
           <span class="card-text">
             <span class="card-title">deepseek开放平台</span>
             <span class="card-host">api-docs.deepseek.com</span>
@@ -346,8 +1198,7 @@
         </a>
         <a class="card" href="https://platform.agnes-ai.cn/settings/apiKeys" target="_blank" rel="noopener noreferrer"
            data-title="Agnes" data-url="https://platform.agnes-ai.cn/settings/apiKeys" data-host="platform.agnes-ai.cn" data-folder="收藏夹栏"
-           title="Agnes — https://platform.agnes-ai.cn/settings/apiKeys">
-          <span class="card-icon" style="--h:23"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACU0lEQVR4nGSTz4tSURTHz33vqREzi2FatEiY1YyB24wKgsCNQi2UxNqV4CJc6DJIEAwiGgQ3LoLAVWRg4F8QNOomEETUTShYKOJOZBR/vNv3PO+bnOnCh6f33e8533PueRptl6B/6z74BHrgXPELfAR36MraFRrgA3gFnP8dFIJcLtf5YrHI4+8bYPK+prgGvoGkCrQG0sYwDFmv19f9fv/63t7ea+x9ATprNRXpPXgMljtuLmWfz+fGZrMx8ZvPPAVvWcsl3AVnyolQT3mlPNrf35dut1t0Oh1Tba2AjzO9AA5l+5KYM0sp6fDwkGq1mnA6ndLj8YjlcrnBaxd4yYKHSmQ7uMis67r1LBQKdHJyQr1eT6xWK/sMax6w6NY2mbA3t00wDFqv15RKpSgSiRCaSK1Wi19JTdPsZO6LZrFVzshx0CxLHAqFKJfLUTabJYfDQbhC6xwHN02rFYIj/eHavF6vhFCwkA8lk0kql8vU7XZpPB5TNBqlQCDAT2Fu1ez2Nzv4gei3K5XKplgsislkQuFwWPj9fhoOhxQMBsnn89HR0RENBgPZbrc5u+SSkahmXSMm7Gw0GmkHBwe6XVK1WqV4PG454DWbzWQsFhOlUsnkUuHWukYdUYbpdPoGAtw7Pj5eQijy+bxIJBKS3XC/uKRmsykajYY5nU7XcMDOT8Fne3B49ktozhP0wFTTqdtzoNZGjS9rvoLn1o2ow4tMJhOG+BSiFSxyBq7RvnMBJwbeLfD7HXimApr20OzOAH/OMfAI3FR7Q/Cdtp/0T9pZfwEAAP//GEu5agAAAAZJREFUAwDLGf3dXamrDwAAAABJRU5ErkJggg==" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="Agnes — https://platform.agnes-ai.cn/settings/apiKeys" style="--h:23">
           <span class="card-text">
             <span class="card-title">Agnes</span>
             <span class="card-host">platform.agnes-ai.cn</span>
@@ -356,8 +1207,7 @@
         </a>
         <a class="card" href="https://www.deepseek.com/harness/" target="_blank" rel="noopener noreferrer"
            data-title="DeepSeek Harness｜共探智能上限" data-url="https://www.deepseek.com/harness/" data-host="deepseek.com" data-folder="收藏夹栏"
-           title="DeepSeek Harness｜共探智能上限 — https://www.deepseek.com/harness/">
-          <span class="card-icon" style="--h:63"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACsklEQVR4nIRTS0hUYRT+zv/fGe8oo0VYBBFREUUPArGVC9OFaW4khFpkFKGYWLSqVWi5aBlllgrSYxUGRT5mIZj0cFMuBLFNJSXpooRgHGfm3v/+p3M1bQyiAz+Xex7fOec75yisE6a118aqvJydlf9c+3qhHIM8svifCDDaxG/5u5aROLRVt3IhsigO0khGC80uwKm0HgaHezFZ1WzKlHW2JLrpaS6eEwZXNfJW18V1a7mGI7RRRzitlLNBwHkplX0MxKQXPuzGceN4s3FnF38821645RDYNlBlA2/KL0LCcVBqPLbMUEQkodaSJp9B495PnIzGsM0twkRmiTOSdCbqYl/gYUrF4rbdzUepDQDlkARDQNhfBgmg8/JwNK8Io+lM8ks2g6tKkas19vk+poyPU0rQTqSTti0I7CVr8RxEvnYoYhmBgGgvzdNEvLegKP6GjV0UqqU23Pw0j5Kh+zQlAIj7RvUM3tW3B+5QnTBaJm2MhyCkQl96nfGoWhG2OnmqMxyXCfBqup+8cMxKa4pFHFSUNHKkpIQjLzrp/UIKx4SN0bACpXAmok3KGHtLugoCgwWTxWQ4gbExMkpKnZZM5yZ6yJ+IgyGob/somVlKn2bwPDG7SumEtNpMCpo0EiN9NLe6VMoEQUfUpYrqC9wAQQyVta18ZKSvYM4a26QjwqpFXKrZLFOaSSZxLXcPVKLLeeJn8Si/AA9rWvh8CKIUX6m7zAOL3/VL46FJ+AicqOQEdY+lMJu7fMubuLv6Y3T/nt33xOms9PdBSIzJ3Hdkl/gbW+olBweFxJ2CUOwbdAx3UfcqyLrjqL3INZrQwhYHZCuN9JsVl3dBCu1Dn/G1qhiFahGpRIKyfx3T6kGtlBVOJO5Bjz2Qy/it+5esP8961uiHzQ2qF13/mu5PklX5BQAA//+7SbP4AAAABklEQVQDAFjHSM8fQNbKAAAAAElFTkSuQmCC" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="DeepSeek Harness｜共探智能上限 — https://www.deepseek.com/harness/" style="--h:63">
           <span class="card-text">
             <span class="card-title">DeepSeek Harness｜共探智能上限</span>
             <span class="card-host">deepseek.com</span>
@@ -366,8 +1216,7 @@
         </a>
         <a class="card" href="https://v.iqilu.com/live/typd/" target="_blank" rel="noopener noreferrer"
            data-title="山东网络台" data-url="https://v.iqilu.com/live/typd/" data-host="v.iqilu.com" data-folder="收藏夹栏"
-           title="山东网络台 — https://v.iqilu.com/live/typd/">
-          <span class="card-icon" style="--h:357"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACbElEQVR4nHyTTUiUURSG33vna0LNfsgUUQkmZiUZLgoSWkRCuCkhJiIjWvRjZW2CFkXwRRBRUNAPRegilMgMbNXSRVQIkThUEGW1CAzKijQic5zbc2+TjAl+cO4999zzvufcc84XqehzkjFhm/25y1qhpJpRq5GFijRi9qrP3xnN87m7SuiLWvHaDG0e0090pwVapilVcT5hi6LUuutaN4vhvUpllQ5Aq+9ELoEgqZxGsb1EP2V92l5IrJJ1l7umje6CygLBEp1h/Yg8JO5yrG/CM5xq8K0mp/NWGdnwbqMNXJYTZa0WKeNiohs95qYDeyOPic1OXdS0jmOvAzxBVqet6dM0Uetw3I3ja6QCh3rWEvQ1SC+O9aTdzBNrzCG9A/zXllePdRm4E7qH41OAKfbfPk3TQflyGkJvxfF2IJXayCwC3I+exvbC0pzDHCrJYARZjF7LxWCoQUJvsV1CUgVAFQ1tNAc0xvkr9hbfhf1c3GdvQl5hXK1J9TqqYtqV5W4U2YL4qhuilxWG5hx6pyfwqY1xtSpEkJLmqD4zUc7d1B5st7A9AlCOTND/oTBA7erxmUQY+3njMOlWsD+H9RNFbWJYTmJLU5HukH6CTHL6APk4dbCK5Xz3LBEGqPfW0HVDwaQdzMQAxDmideG6CfAw5Glsd8K4x8r/G/mIi1LUDDLO+RuAJ9huoDcA3EbfO9H3QXeMzvxw/41/ONDfNrSWMLIKU5aCMAvBIGRH0M/y5i7AfujyxQS2sD4DtBRp4DQF4AET/wuC7ZwPBnA8FzyTwcwPdVUrAa0PP1CCfyCrbnNFkwEczwX77w8AAAD//+GJL9YAAAAGSURBVAMAN/O/o0CeJtoAAAAASUVORK5CYII=" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="山东网络台 — https://v.iqilu.com/live/typd/" style="--h:357">
           <span class="card-text">
             <span class="card-title">山东网络台</span>
             <span class="card-host">v.iqilu.com</span>
@@ -376,8 +1225,7 @@
         </a>
         <a class="card" href="https://agnes-ai.com/agnescode" target="_blank" rel="noopener noreferrer"
            data-title="Agnes Code - Free AI Coding Tool &amp; AI Code Assistant" data-url="https://agnes-ai.com/agnescode" data-host="agnes-ai.com" data-folder="收藏夹栏"
-           title="Agnes Code - Free AI Coding Tool &amp; AI Code Assistant — https://agnes-ai.com/agnescode">
-          <span class="card-icon" style="--h:178"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACLklEQVR4nGSTz6sSURTHz70zg1GuXObKrSsRhaT3kJdGoCBUWzeh1Cae0CoFt1arDIR2mf9AuUsQFAty404RxY2B5NpNKurcvkfv8Abfhc9c53q+59c9I+m0BN2sS/AV/AE7zRzUwYXLTpwL74IP4BWw9Jk6C8DOPoO3YM0HUnMPNMFrYIA9sF3O7UajsRuPx4bP57vG+3cdUEpt+B48BlstMFxRBS+Px2NalgWFZJsn4B1r2SgGfmpjeVaWcMowTZMCgQDNZjOlg/J+aeqaTZ32LTEiCo7c6/UUsqBwOCyVUrbu00uOeKW9yXMxogrbtqlcLqtIJCKGwyFB7NjyfsWR7/ML13n679R9Fu/3e0qlUlQsFkW1WlXr9Zp7wEZHx1h+04nIYiml0zVicSgUomazSZVKhRaLBXm9XmIh90M7OKby1zAM8vv9ig+Zw+EgkskkdTodmkwmx/pzuZxIJBKUTqc5OmfM+gU76HKj6vW6nc/nKR6PU61WU+12m7bbrYJAbTYbEY1GFRzTfD4XuonsocuPB/D2azQaUTAYdEqiwWBA2WyWptPpsSf9fp9KpRJ1u12+GZuzwPkFe+P+VTOZzHWhUNiuViur1WoJTB5ncOwLl8WZ8Qwsl8sdNB6IP4I3QvfhDvimJ8zWSNfN8OOgJ5Ttf4DnPLnOKP+LxWJPsX+CZo+mcinSda1IRFp62KrgGZ0+Jlu4B0f/fghegEd8z/pswQ0DX8Bvt+Y/AAAA//8ITWnKAAAABklEQVQDAA+R8tMrgKmuAAAAAElFTkSuQmCC" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="Agnes Code - Free AI Coding Tool &amp; AI Code Assistant — https://agnes-ai.com/agnescode" style="--h:178">
           <span class="card-text">
             <span class="card-title">Agnes Code - Free AI Coding Tool &amp; AI Code Assistant</span>
             <span class="card-host">agnes-ai.com</span>
@@ -386,8 +1234,7 @@
         </a>
         <a class="card" href="https://www.423down.com/" target="_blank" rel="noopener noreferrer"
            data-title="423Down" data-url="https://www.423down.com/" data-host="423down.com" data-folder="收藏夹栏"
-           title="423Down — https://www.423down.com/">
-          <span class="card-icon" style="--h:298"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAADGUlEQVR4nERTW0hUQRj+Zs7Zs1d3tctiUWKUlm4WhtnFgswgLAhCiqILFkUm5UMP6kMP0t2HIpKkHjQhDQorqFQqyoTInoLsocCIpEjJbFuv6+7Zmf6ZNTqHc86cmfm///u/+X4zM3OTyw4E6yFYuWQyBWCMHiQvmXzL5Cy9pZpjjI0BvMVMs2pM2x+sZ9xZJWRMLdDDIYWgvVwHCSFhGHwGjDGZXPIDRpUdngSbn7drmjHDVLFCCDYVnYbTspAgkERCwGFy+krom6iYpgnbtqXH7ZJCCtvwpy8/S5kZLTKVreHcUbhdDgyPRHCj/jiO7N+KoZ9hpPjc9F+J3TuKMBIeZf1ffjDLsogbMTM4R2R0AscObMWess0I+L0o275eBzbdeYbak2VYk5+Ntgc96H79HqcqdmpWSivOCSMyNoGSjSuQtWgemlu74Pd5cK3pCSqqG5G5IEjgk7h45S4+fx3EPkrwqOstlZigYJJS6eVxO3Gh9iCJwzBnVgCFq7JBQ1Qe2oYNa3Jx8MRl5BMDxej6rQ6UbilAasCLeDwBwzc3VOfxOOFyOhCNxrCuIAeTU1HMTvXhTPV+otyHWQEfyveUoLgoTx9wbnYG2u73QNCfEUgP1cUI6emrd+jq7MVwZAwvKGhoOIw0yqLEC0fG0dDcgfRgGvwpXpy+1Ipf4TFYDhOmKsGyTBQVhghPYuD7MKZjNj71f0PByiXkCYnzV+8hf8VitD9+A5uOVoH6PC7EbAFTGcQkIUuL8xGcE6DaGcYnorjd/pKUX6rPv6gwh8QrJnHd2myKXWNLJxAnVy5cuVdGp2NELxWH95bojA6ixknih1SSKnpn6TptLDtuk9AcTW3PMUggZCYSMRiqc1IJv/+Mk2UNLMvKUE7TmUJLM5CbtRCCHKiA3R4veno/oO/jALxUgpqfsTInK0sCNxj/10uqbXQX6SbSgKqrhLK40AuSNEsYKfPygobhXEtjbWXlMPXVY/F/rAN1TzDdVNy0GJeJRmN2zupuMRX301wuZbA4T27QGWcys5nuZiwZr9uZxW8aqZ6avwAAAP//5+fPsQAAAAZJREFUAwCC1lRI3uYNrgAAAABJRU5ErkJggg==" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="423Down — https://www.423down.com/" style="--h:298">
           <span class="card-text">
             <span class="card-title">423Down</span>
             <span class="card-host">423down.com</span>
@@ -396,8 +1243,7 @@
         </a>
         <a class="card" href="https://aihot.news/free-tokens" target="_blank" rel="noopener noreferrer"
            data-title="大模型免费额度" data-url="https://aihot.news/free-tokens" data-host="aihot.news" data-folder="收藏夹栏"
-           title="大模型免费额度 — https://aihot.news/free-tokens">
-          <span class="card-icon" style="--h:244"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACjUlEQVR4nFxTTWsUQRSs7pndnZBkN7koAYkoGDVRg6AgqBBySECCOQT/gj9B8RcI8RD0oDl68RYw4kU9iKAQyUVJvKwHvUg0SFiza3Z3Pnqe9XpWF2zo6Y/pqldd73UYDVZzayxsEMAaA1gLw1G7NhGB5DnHHHledJ1z33A/DgkyJrAAzxsFc66jDUIPhhKwuzSF4dLoR5Sc+wwSCpGEM7CScG4DD3L7zUKBj+pghwaLAEqoJMTpPIRXapQQJrSQbhfl0VEcWlpCbfqcxkHj4xa+r68j5z/0rqbntYX/VmSXThfR6UkcXVlB9dJFoN1FMBRB3m1gZ23Nx6GcPoknkEKBZBlstYbq8j10zk5j78FDtNefevKk0YBrtYCoQgRjxnFBonG9o9Yg54Hy/Dzy8xewv7qKvTu3cPB+A/nhMaA2gmB8HCOPnyBaWER+QDJixHvQM8ooyakpdBu/kDx/BlcqwbInE5NwVFhq0dSrM0C9TnBATGFC2M8zpaZ0O06VES5j2qIIyf1l5O027NQZdHZ/Is1cz7YCY32ede1SuO1txIlBMDsHy7ynzSbzn8AwjcH8AlIJkW1t0cgM4jMnqoCuuowGDcC9foF87jpkdhGDTpC9eeUNtpdn0L52A25zEznPSKlCAZlXYEqVAfGly1KG5vnkFHDzNszxE6ikXa82Lg9AvnwGHt2F1D9BKhFVOGZUYlMqV0hji3pSkoSSx44AV+Zgjk0UWf5K8NuXyH98o2slXtf9LfM4VAO1lvVOhrWA4RGA7pv6B4StXa8g2dmhbAKHa8DvZvHAeu+EyvU5GF8YBr0K02JhpH7ZMghN1WLzj0ikGPUKfETiJXiOfolCBP836e37vBUq4j8AAAD//9KoRYoAAAAGSURBVAMACmhcRhaq528AAAAASUVORK5CYII=" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+           title="大模型免费额度 — https://aihot.news/free-tokens" style="--h:244">
           <span class="card-text">
             <span class="card-title">大模型免费额度</span>
             <span class="card-host">aihot.news</span>
@@ -406,8 +1252,7 @@
         </a>
         <a class="card" href="https://github.com/Ray-lea/Argus" target="_blank" rel="noopener noreferrer"
            data-title="现代 Windows 任务管理器" data-url="https://github.com/Ray-lea/Argus" data-host="github.com" data-folder="收藏夹栏"
-           title="现代 Windows 任务管理器 — https://github.com/Ray-lea/Argus">
-          <span class="card-icon" style="--h:318"><span class="letter">现</span></span>
+           title="现代 Windows 任务管理器 — https://github.com/Ray-lea/Argus" style="--h:318">
           <span class="card-text">
             <span class="card-title">现代 Windows 任务管理器</span>
             <span class="card-host">github.com</span>
@@ -416,8 +1261,7 @@
         </a>
         <a class="card" href="https://github.com/HeyPuter/everything" target="_blank" rel="noopener noreferrer"
            data-title="万物计划~everything" data-url="https://github.com/HeyPuter/everything" data-host="github.com" data-folder="收藏夹栏"
-           title="万物计划~everything — https://github.com/HeyPuter/everything">
-          <span class="card-icon" style="--h:318"><span class="letter">万</span></span>
+           title="万物计划~everything — https://github.com/HeyPuter/everything" style="--h:318">
           <span class="card-text">
             <span class="card-title">万物计划~everything</span>
             <span class="card-host">github.com</span>
@@ -426,8 +1270,7 @@
         </a>
         <a class="card" href="https://a.qiqiv.cn/box.php" target="_blank" rel="noopener noreferrer"
            data-title="奇奇分享" data-url="https://a.qiqiv.cn/box.php" data-host="a.qiqiv.cn" data-folder="收藏夹栏"
-           title="奇奇分享 — https://a.qiqiv.cn/box.php">
-          <span class="card-icon" style="--h:352"><span class="letter">奇</span></span>
+           title="奇奇分享 — https://a.qiqiv.cn/box.php" style="--h:352">
           <span class="card-text">
             <span class="card-title">奇奇分享</span>
             <span class="card-host">a.qiqiv.cn</span>
@@ -436,8 +1279,7 @@
         </a>
         <a class="card" href="https://www.xn--4kq62z5rby2qupq9ub.top/" target="_blank" rel="noopener noreferrer"
            data-title="唐三接口导航" data-url="https://www.xn--4kq62z5rby2qupq9ub.top/" data-host="xn--4kq62z5rby2qupq9ub.top" data-folder="收藏夹栏"
-           title="唐三接口导航 — https://www.xn--4kq62z5rby2qupq9ub.top/">
-          <span class="card-icon" style="--h:116"><span class="letter">唐</span></span>
+           title="唐三接口导航 — https://www.xn--4kq62z5rby2qupq9ub.top/" style="--h:116">
           <span class="card-text">
             <span class="card-title">唐三接口导航</span>
             <span class="card-host">xn--4kq62z5rby2qupq9ub.top</span>
@@ -446,8 +1288,7 @@
         </a>
         <a class="card" href="http://github.com/wingedpanther/openshelf" target="_blank" rel="noopener noreferrer"
            data-title="openshelf" data-url="http://github.com/wingedpanther/openshelf" data-host="github.com" data-folder="收藏夹栏"
-           title="openshelf — http://github.com/wingedpanther/openshelf">
-          <span class="card-icon" style="--h:318"><span class="letter">O</span></span>
+           title="openshelf — http://github.com/wingedpanther/openshelf" style="--h:318">
           <span class="card-text">
             <span class="card-title">openshelf</span>
             <span class="card-host">github.com</span>
@@ -456,8 +1297,7 @@
         </a>
         <a class="card" href="https://app.iyouhun.com/" target="_blank" rel="noopener noreferrer"
            data-title="优质电视盒子应用分享" data-url="https://app.iyouhun.com/" data-host="app.iyouhun.com" data-folder="收藏夹栏"
-           title="优质电视盒子应用分享 — https://app.iyouhun.com/">
-          <span class="card-icon" style="--h:17"><span class="letter">优</span></span>
+           title="优质电视盒子应用分享 — https://app.iyouhun.com/" style="--h:17">
           <span class="card-text">
             <span class="card-title">优质电视盒子应用分享</span>
             <span class="card-host">app.iyouhun.com</span>
@@ -466,8 +1306,7 @@
         </a>
         <a class="card" href="https://github.com/gaozhangmin/boxplayer" target="_blank" rel="noopener noreferrer"
            data-title="BoxPlayer - 聚合网盘管理+影视聚合 支持 Windows Linux iOS macOS tvOS Android · GitHub" data-url="https://github.com/gaozhangmin/boxplayer" data-host="github.com" data-folder="收藏夹栏"
-           title="BoxPlayer - 聚合网盘管理+影视聚合 支持 Windows Linux iOS macOS tvOS Android · GitHub — https://github.com/gaozhangmin/boxplayer">
-          <span class="card-icon" style="--h:318"><span class="letter">B</span></span>
+           title="BoxPlayer - 聚合网盘管理+影视聚合 支持 Windows Linux iOS macOS tvOS Android · GitHub — https://github.com/gaozhangmin/boxplayer" style="--h:318">
           <span class="card-text">
             <span class="card-title">BoxPlayer - 聚合网盘管理+影视聚合 支持 Windows Linux iOS macOS tvOS Android · GitHub</span>
             <span class="card-host">github.com</span>
@@ -480,13 +1319,11 @@
       <section class="group" data-folder="工具" aria-labelledby="g-工具">
         <header class="group-head">
           <h2 id="g-工具"><span class="g-emoji">🧰</span>工具</h2>
-          <span class="g-count">26</span>
         </header>
         <div class="grid">
         <a class="card" href="https://tool.browser.qq.com/" target="_blank" rel="noopener noreferrer"
            data-title="帮小忙" data-url="https://tool.browser.qq.com/" data-host="tool.browser.qq.com" data-folder="工具"
-           title="帮小忙 — https://tool.browser.qq.com/">
-          <span class="card-icon" style="--h:311"><span class="letter">帮</span></span>
+           title="帮小忙 — https://tool.browser.qq.com/" style="--h:311">
           <span class="card-text">
             <span class="card-title">帮小忙</span>
             <span class="card-host">tool.browser.qq.com</span>
@@ -495,8 +1332,7 @@
         </a>
         <a class="card" href="https://www.ilovepdf.com/zh-cn" target="_blank" rel="noopener noreferrer"
            data-title="iLovePDF" data-url="https://www.ilovepdf.com/zh-cn" data-host="ilovepdf.com" data-folder="工具"
-           title="iLovePDF — https://www.ilovepdf.com/zh-cn">
-          <span class="card-icon" style="--h:322"><span class="letter">I</span></span>
+           title="iLovePDF — https://www.ilovepdf.com/zh-cn" style="--h:322">
           <span class="card-text">
             <span class="card-title">iLovePDF</span>
             <span class="card-host">ilovepdf.com</span>
@@ -505,8 +1341,7 @@
         </a>
         <a class="card" href="http://www.bumiluziyuan.com/" target="_blank" rel="noopener noreferrer"
            data-title="不迷路资源" data-url="http://www.bumiluziyuan.com/" data-host="bumiluziyuan.com" data-folder="工具"
-           title="不迷路资源 — http://www.bumiluziyuan.com/">
-          <span class="card-icon" style="--h:251"><span class="letter">不</span></span>
+           title="不迷路资源 — http://www.bumiluziyuan.com/" style="--h:251">
           <span class="card-text">
             <span class="card-title">不迷路资源</span>
             <span class="card-host">bumiluziyuan.com</span>
@@ -515,8 +1350,7 @@
         </a>
         <a class="card" href="https://steampp.net/" target="_blank" rel="noopener noreferrer"
            data-title="Watt Toolkit github加速工具" data-url="https://steampp.net/" data-host="steampp.net" data-folder="工具"
-           title="Watt Toolkit github加速工具 — https://steampp.net/">
-          <span class="card-icon" style="--h:55"><span class="letter">W</span></span>
+           title="Watt Toolkit github加速工具 — https://steampp.net/" style="--h:55">
           <span class="card-text">
             <span class="card-title">Watt Toolkit github加速工具</span>
             <span class="card-host">steampp.net</span>
@@ -525,8 +1359,7 @@
         </a>
         <a class="card" href="https://www.bentopdf.com/#tools-header" target="_blank" rel="noopener noreferrer"
            data-title="BentoPDF" data-url="https://www.bentopdf.com/#tools-header" data-host="bentopdf.com" data-folder="工具"
-           title="BentoPDF — https://www.bentopdf.com/#tools-header">
-          <span class="card-icon" style="--h:135"><span class="letter">B</span></span>
+           title="BentoPDF — https://www.bentopdf.com/#tools-header" style="--h:135">
           <span class="card-text">
             <span class="card-title">BentoPDF</span>
             <span class="card-host">bentopdf.com</span>
@@ -535,8 +1368,7 @@
         </a>
         <a class="card" href="https://killerpdf.net/" target="_blank" rel="noopener noreferrer"
            data-title="KillerPDF" data-url="https://killerpdf.net/" data-host="killerpdf.net" data-folder="工具"
-           title="KillerPDF — https://killerpdf.net/">
-          <span class="card-icon" style="--h:70"><span class="letter">K</span></span>
+           title="KillerPDF — https://killerpdf.net/" style="--h:70">
           <span class="card-text">
             <span class="card-title">KillerPDF</span>
             <span class="card-host">killerpdf.net</span>
@@ -545,8 +1377,7 @@
         </a>
         <a class="card" href="https://www.ghxi.com/" target="_blank" rel="noopener noreferrer"
            data-title="果核剥壳" data-url="https://www.ghxi.com/" data-host="ghxi.com" data-folder="工具"
-           title="果核剥壳 — https://www.ghxi.com/">
-          <span class="card-icon" style="--h:197"><span class="letter">果</span></span>
+           title="果核剥壳 — https://www.ghxi.com/" style="--h:197">
           <span class="card-text">
             <span class="card-title">果核剥壳</span>
             <span class="card-host">ghxi.com</span>
@@ -555,8 +1386,7 @@
         </a>
         <a class="card" href="https://toolknit.com/" target="_blank" rel="noopener noreferrer"
            data-title="Free PDF, Image, ToolKnit" data-url="https://toolknit.com/" data-host="toolknit.com" data-folder="工具"
-           title="Free PDF, Image, ToolKnit — https://toolknit.com/">
-          <span class="card-icon" style="--h:49"><span class="letter">F</span></span>
+           title="Free PDF, Image, ToolKnit — https://toolknit.com/" style="--h:49">
           <span class="card-text">
             <span class="card-title">Free PDF, Image, ToolKnit</span>
             <span class="card-host">toolknit.com</span>
@@ -565,8 +1395,7 @@
         </a>
         <a class="card" href="https://www.iloveimg.com/zh-cn" target="_blank" rel="noopener noreferrer"
            data-title="iLoveIMG" data-url="https://www.iloveimg.com/zh-cn" data-host="iloveimg.com" data-folder="工具"
-           title="iLoveIMG — https://www.iloveimg.com/zh-cn">
-          <span class="card-icon" style="--h:355"><span class="letter">I</span></span>
+           title="iLoveIMG — https://www.iloveimg.com/zh-cn" style="--h:355">
           <span class="card-text">
             <span class="card-title">iLoveIMG</span>
             <span class="card-host">iloveimg.com</span>
@@ -575,8 +1404,7 @@
         </a>
         <a class="card" href="https://www.mixtoolshub.com/" target="_blank" rel="noopener noreferrer"
            data-title="MixToolsHub" data-url="https://www.mixtoolshub.com/" data-host="mixtoolshub.com" data-folder="工具"
-           title="MixToolsHub — https://www.mixtoolshub.com/">
-          <span class="card-icon" style="--h:49"><span class="letter">M</span></span>
+           title="MixToolsHub — https://www.mixtoolshub.com/" style="--h:49">
           <span class="card-text">
             <span class="card-title">MixToolsHub</span>
             <span class="card-host">mixtoolshub.com</span>
@@ -585,8 +1413,7 @@
         </a>
         <a class="card" href="https://uutool.cn/nl-trim-all/" target="_blank" rel="noopener noreferrer"
            data-title="删除所有回车换行" data-url="https://uutool.cn/nl-trim-all/" data-host="uutool.cn" data-folder="工具"
-           title="删除所有回车换行 — https://uutool.cn/nl-trim-all/">
-          <span class="card-icon" style="--h:185"><span class="letter">删</span></span>
+           title="删除所有回车换行 — https://uutool.cn/nl-trim-all/" style="--h:185">
           <span class="card-text">
             <span class="card-title">删除所有回车换行</span>
             <span class="card-host">uutool.cn</span>
@@ -595,8 +1422,7 @@
         </a>
         <a class="card" href="https://lz.qaiu.top/" target="_blank" rel="noopener noreferrer"
            data-title="网盘直链解析" data-url="https://lz.qaiu.top/" data-host="lz.qaiu.top" data-folder="工具"
-           title="网盘直链解析 — https://lz.qaiu.top/">
-          <span class="card-icon" style="--h:163"><span class="letter">网</span></span>
+           title="网盘直链解析 — https://lz.qaiu.top/" style="--h:163">
           <span class="card-text">
             <span class="card-title">网盘直链解析</span>
             <span class="card-host">lz.qaiu.top</span>
@@ -605,8 +1431,7 @@
         </a>
         <a class="card" href="https://www.dagui-smart.com/app/s/1" target="_blank" rel="noopener noreferrer"
            data-title="ADB助手" data-url="https://www.dagui-smart.com/app/s/1" data-host="dagui-smart.com" data-folder="工具"
-           title="ADB助手 — https://www.dagui-smart.com/app/s/1">
-          <span class="card-icon" style="--h:13"><span class="letter">A</span></span>
+           title="ADB助手 — https://www.dagui-smart.com/app/s/1" style="--h:13">
           <span class="card-text">
             <span class="card-title">ADB助手</span>
             <span class="card-host">dagui-smart.com</span>
@@ -615,8 +1440,7 @@
         </a>
         <a class="card" href="https://www.fy6b.com/" target="_blank" rel="noopener noreferrer"
            data-title="枫音应用" data-url="https://www.fy6b.com/" data-host="fy6b.com" data-folder="工具"
-           title="枫音应用 — https://www.fy6b.com/">
-          <span class="card-icon" style="--h:170"><span class="letter">枫</span></span>
+           title="枫音应用 — https://www.fy6b.com/" style="--h:170">
           <span class="card-text">
             <span class="card-title">枫音应用</span>
             <span class="card-host">fy6b.com</span>
@@ -625,8 +1449,7 @@
         </a>
         <a class="card" href="https://round-corner.imageonline.co/cn/" target="_blank" rel="noopener noreferrer"
            data-title="在线制作圆角图像" data-url="https://round-corner.imageonline.co/cn/" data-host="round-corner.imageonline.co" data-folder="工具"
-           title="在线制作圆角图像 — https://round-corner.imageonline.co/cn/">
-          <span class="card-icon" style="--h:38"><span class="letter">在</span></span>
+           title="在线制作圆角图像 — https://round-corner.imageonline.co/cn/" style="--h:38">
           <span class="card-text">
             <span class="card-title">在线制作圆角图像</span>
             <span class="card-host">round-corner.imageonline.co</span>
@@ -635,8 +1458,7 @@
         </a>
         <a class="card" href="https://tools.jb51.net/aideddesign/ljscq" target="_blank" rel="noopener noreferrer"
            data-title="网址链接批量生成" data-url="https://tools.jb51.net/aideddesign/ljscq" data-host="tools.jb51.net" data-folder="工具"
-           title="网址链接批量生成 — https://tools.jb51.net/aideddesign/ljscq">
-          <span class="card-icon" style="--h:326"><span class="letter">网</span></span>
+           title="网址链接批量生成 — https://tools.jb51.net/aideddesign/ljscq" style="--h:326">
           <span class="card-text">
             <span class="card-title">网址链接批量生成</span>
             <span class="card-host">tools.jb51.net</span>
@@ -645,8 +1467,7 @@
         </a>
         <a class="card" href="https://musicfree.catcat.work/" target="_blank" rel="noopener noreferrer"
            data-title="MusicFree" data-url="https://musicfree.catcat.work/" data-host="musicfree.catcat.work" data-folder="工具"
-           title="MusicFree — https://musicfree.catcat.work/">
-          <span class="card-icon" style="--h:330"><span class="letter">M</span></span>
+           title="MusicFree — https://musicfree.catcat.work/" style="--h:330">
           <span class="card-text">
             <span class="card-title">MusicFree</span>
             <span class="card-host">musicfree.catcat.work</span>
@@ -655,8 +1476,7 @@
         </a>
         <a class="card" href="https://toupingzhushou.lanzoul.com/s/output" target="_blank" rel="noopener noreferrer"
            data-title="投屏助手" data-url="https://toupingzhushou.lanzoul.com/s/output" data-host="toupingzhushou.lanzoul.com" data-folder="工具"
-           title="投屏助手 — https://toupingzhushou.lanzoul.com/s/output">
-          <span class="card-icon" style="--h:48"><span class="letter">投</span></span>
+           title="投屏助手 — https://toupingzhushou.lanzoul.com/s/output" style="--h:48">
           <span class="card-text">
             <span class="card-title">投屏助手</span>
             <span class="card-host">toupingzhushou.lanzoul.com</span>
@@ -665,8 +1485,7 @@
         </a>
         <a class="card" href="https://www.123pan.com/s/k7plVv-kxHtv.html?notoken=1" target="_blank" rel="noopener noreferrer"
            data-title="应用管家" data-url="https://www.123pan.com/s/k7plVv-kxHtv.html?notoken=1" data-host="123pan.com" data-folder="工具"
-           title="应用管家 — https://www.123pan.com/s/k7plVv-kxHtv.html?notoken=1">
-          <span class="card-icon" style="--h:174"><span class="letter">应</span></span>
+           title="应用管家 — https://www.123pan.com/s/k7plVv-kxHtv.html?notoken=1" style="--h:174">
           <span class="card-text">
             <span class="card-title">应用管家</span>
             <span class="card-host">123pan.com</span>
@@ -675,8 +1494,7 @@
         </a>
         <a class="card" href="https://fm365.space/#/" target="_blank" rel="noopener noreferrer"
            data-title="网络收音机" data-url="https://fm365.space/#/" data-host="fm365.space" data-folder="工具"
-           title="网络收音机 — https://fm365.space/#/">
-          <span class="card-icon" style="--h:99"><span class="letter">网</span></span>
+           title="网络收音机 — https://fm365.space/#/" style="--h:99">
           <span class="card-text">
             <span class="card-title">网络收音机</span>
             <span class="card-host">fm365.space</span>
@@ -685,8 +1503,7 @@
         </a>
         <a class="card" href="http://150.158.58.38:9966/" target="_blank" rel="noopener noreferrer"
            data-title="问鼎音乐" data-url="http://150.158.58.38:9966/" data-host="150.158.58.38" data-folder="工具"
-           title="问鼎音乐 — http://150.158.58.38:9966/">
-          <span class="card-icon" style="--h:92"><span class="letter">问</span></span>
+           title="问鼎音乐 — http://150.158.58.38:9966/" style="--h:92">
           <span class="card-text">
             <span class="card-title">问鼎音乐</span>
             <span class="card-host">150.158.58.38</span>
@@ -695,8 +1512,7 @@
         </a>
         <a class="card" href="https://wordstalk.net/tools/pdf" target="_blank" rel="noopener noreferrer"
            data-title="PDF 工具箱" data-url="https://wordstalk.net/tools/pdf" data-host="wordstalk.net" data-folder="工具"
-           title="PDF 工具箱 — https://wordstalk.net/tools/pdf">
-          <span class="card-icon" style="--h:100"><span class="letter">P</span></span>
+           title="PDF 工具箱 — https://wordstalk.net/tools/pdf" style="--h:100">
           <span class="card-text">
             <span class="card-title">PDF 工具箱</span>
             <span class="card-host">wordstalk.net</span>
@@ -705,8 +1521,7 @@
         </a>
         <a class="card" href="https://flyingmouse-format.cn/" target="_blank" rel="noopener noreferrer"
            data-title="飞鼠万能文件格式转换器" data-url="https://flyingmouse-format.cn/" data-host="flyingmouse-format.cn" data-folder="工具"
-           title="飞鼠万能文件格式转换器 — https://flyingmouse-format.cn/">
-          <span class="card-icon" style="--h:291"><span class="letter">飞</span></span>
+           title="飞鼠万能文件格式转换器 — https://flyingmouse-format.cn/" style="--h:291">
           <span class="card-text">
             <span class="card-title">飞鼠万能文件格式转换器</span>
             <span class="card-host">flyingmouse-format.cn</span>
@@ -715,8 +1530,7 @@
         </a>
         <a class="card" href="https://markeron.cn/index.html" target="_blank" rel="noopener noreferrer"
            data-title="MarkerOn - 轻量级屏幕标注工具" data-url="https://markeron.cn/index.html" data-host="markeron.cn" data-folder="工具"
-           title="MarkerOn - 轻量级屏幕标注工具 — https://markeron.cn/index.html">
-          <span class="card-icon" style="--h:8"><span class="letter">M</span></span>
+           title="MarkerOn - 轻量级屏幕标注工具 — https://markeron.cn/index.html" style="--h:8">
           <span class="card-text">
             <span class="card-title">MarkerOn - 轻量级屏幕标注工具</span>
             <span class="card-host">markeron.cn</span>
@@ -725,8 +1539,7 @@
         </a>
         <a class="card" href="https://tubawinui3.cn/" target="_blank" rel="noopener noreferrer"
            data-title="图吧工具箱" data-url="https://tubawinui3.cn/" data-host="tubawinui3.cn" data-folder="工具"
-           title="图吧工具箱 — https://tubawinui3.cn/">
-          <span class="card-icon" style="--h:270"><span class="letter">图</span></span>
+           title="图吧工具箱 — https://tubawinui3.cn/" style="--h:270">
           <span class="card-text">
             <span class="card-title">图吧工具箱</span>
             <span class="card-host">tubawinui3.cn</span>
@@ -735,8 +1548,7 @@
         </a>
         <a class="card" href="https://www.utao.tv/" target="_blank" rel="noopener noreferrer"
            data-title="土拨鼠浏览器" data-url="https://www.utao.tv/" data-host="utao.tv" data-folder="工具"
-           title="土拨鼠浏览器 — https://www.utao.tv/">
-          <span class="card-icon" style="--h:91"><span class="letter">土</span></span>
+           title="土拨鼠浏览器 — https://www.utao.tv/" style="--h:91">
           <span class="card-text">
             <span class="card-title">土拨鼠浏览器</span>
             <span class="card-host">utao.tv</span>
@@ -749,13 +1561,11 @@
       <section class="group" data-folder="开源项目" aria-labelledby="g-开源项目">
         <header class="group-head">
           <h2 id="g-开源项目"><span class="g-emoji">🐙</span>开源项目</h2>
-          <span class="g-count">21</span>
         </header>
         <div class="grid">
         <a class="card" href="https://github.com/q215613905/TVBoxOS" target="_blank" rel="noopener noreferrer"
            data-title="TVBox～Q" data-url="https://github.com/q215613905/TVBoxOS" data-host="github.com" data-folder="开源项目"
-           title="TVBox～Q — https://github.com/q215613905/TVBoxOS">
-          <span class="card-icon" style="--h:318"><span class="letter">T</span></span>
+           title="TVBox～Q — https://github.com/q215613905/TVBoxOS" style="--h:318">
           <span class="card-text">
             <span class="card-title">TVBox～Q</span>
             <span class="card-host">github.com</span>
@@ -764,8 +1574,7 @@
         </a>
         <a class="card" href="https://github.akams.cn/" target="_blank" rel="noopener noreferrer"
            data-title="GitHub 文件下载加速" data-url="https://github.akams.cn/" data-host="github.akams.cn" data-folder="开源项目"
-           title="GitHub 文件下载加速 — https://github.akams.cn/">
-          <span class="card-icon" style="--h:359"><span class="letter">G</span></span>
+           title="GitHub 文件下载加速 — https://github.akams.cn/" style="--h:359">
           <span class="card-text">
             <span class="card-title">GitHub 文件下载加速</span>
             <span class="card-host">github.akams.cn</span>
@@ -774,8 +1583,7 @@
         </a>
         <a class="card" href="https://github.com/sggc/SDU-IPTV-PRO" target="_blank" rel="noopener noreferrer"
            data-title="时光轨车" data-url="https://github.com/sggc/SDU-IPTV-PRO" data-host="github.com" data-folder="开源项目"
-           title="时光轨车 — https://github.com/sggc/SDU-IPTV-PRO">
-          <span class="card-icon" style="--h:318"><span class="letter">时</span></span>
+           title="时光轨车 — https://github.com/sggc/SDU-IPTV-PRO" style="--h:318">
           <span class="card-text">
             <span class="card-title">时光轨车</span>
             <span class="card-host">github.com</span>
@@ -784,8 +1592,7 @@
         </a>
         <a class="card" href="https://github.com/yjhua2005/TVBoxOS/releases" target="_blank" rel="noopener noreferrer"
            data-title="TVBoxOS多仓" data-url="https://github.com/yjhua2005/TVBoxOS/releases" data-host="github.com" data-folder="开源项目"
-           title="TVBoxOS多仓 — https://github.com/yjhua2005/TVBoxOS/releases">
-          <span class="card-icon" style="--h:318"><span class="letter">T</span></span>
+           title="TVBoxOS多仓 — https://github.com/yjhua2005/TVBoxOS/releases" style="--h:318">
           <span class="card-text">
             <span class="card-title">TVBoxOS多仓</span>
             <span class="card-host">github.com</span>
@@ -794,8 +1601,7 @@
         </a>
         <a class="card" href="https://github.com/mycjzb/msServer/releases/tag/msServer3.0.2" target="_blank" rel="noopener noreferrer"
            data-title="超级直播" data-url="https://github.com/mycjzb/msServer/releases/tag/msServer3.0.2" data-host="github.com" data-folder="开源项目"
-           title="超级直播 — https://github.com/mycjzb/msServer/releases/tag/msServer3.0.2">
-          <span class="card-icon" style="--h:318"><span class="letter">超</span></span>
+           title="超级直播 — https://github.com/mycjzb/msServer/releases/tag/msServer3.0.2" style="--h:318">
           <span class="card-text">
             <span class="card-title">超级直播</span>
             <span class="card-host">github.com</span>
@@ -804,8 +1610,7 @@
         </a>
         <a class="card" href="https://github.com/buhanzhe/NativeWasmTv/releases" target="_blank" rel="noopener noreferrer"
            data-title="网页电视" data-url="https://github.com/buhanzhe/NativeWasmTv/releases" data-host="github.com" data-folder="开源项目"
-           title="网页电视 — https://github.com/buhanzhe/NativeWasmTv/releases">
-          <span class="card-icon" style="--h:318"><span class="letter">网</span></span>
+           title="网页电视 — https://github.com/buhanzhe/NativeWasmTv/releases" style="--h:318">
           <span class="card-text">
             <span class="card-title">网页电视</span>
             <span class="card-host">github.com</span>
@@ -814,8 +1619,7 @@
         </a>
         <a class="card" href="https://github.com/o0HalfLife0o/TVBoxOSC/releases" target="_blank" rel="noopener noreferrer"
            data-title="TVBox~Q下载1" data-url="https://github.com/o0HalfLife0o/TVBoxOSC/releases" data-host="github.com" data-folder="开源项目"
-           title="TVBox~Q下载1 — https://github.com/o0HalfLife0o/TVBoxOSC/releases">
-          <span class="card-icon" style="--h:318"><span class="letter">T</span></span>
+           title="TVBox~Q下载1 — https://github.com/o0HalfLife0o/TVBoxOSC/releases" style="--h:318">
           <span class="card-text">
             <span class="card-title">TVBox~Q下载1</span>
             <span class="card-host">github.com</span>
@@ -824,8 +1628,7 @@
         </a>
         <a class="card" href="https://github.com/sumingyd/Telecom-Shandong-IPTV-List" target="_blank" rel="noopener noreferrer"
            data-title="宿命" data-url="https://github.com/sumingyd/Telecom-Shandong-IPTV-List" data-host="github.com" data-folder="开源项目"
-           title="宿命 — https://github.com/sumingyd/Telecom-Shandong-IPTV-List">
-          <span class="card-icon" style="--h:318"><span class="letter">宿</span></span>
+           title="宿命 — https://github.com/sumingyd/Telecom-Shandong-IPTV-List" style="--h:318">
           <span class="card-text">
             <span class="card-title">宿命</span>
             <span class="card-host">github.com</span>
@@ -834,8 +1637,7 @@
         </a>
         <a class="card" href="https://github.com/Stirling-Tools/Stirling-PDF/releases" target="_blank" rel="noopener noreferrer"
            data-title="Stirling-PDF" data-url="https://github.com/Stirling-Tools/Stirling-PDF/releases" data-host="github.com" data-folder="开源项目"
-           title="Stirling-PDF — https://github.com/Stirling-Tools/Stirling-PDF/releases">
-          <span class="card-icon" style="--h:318"><span class="letter">S</span></span>
+           title="Stirling-PDF — https://github.com/Stirling-Tools/Stirling-PDF/releases" style="--h:318">
           <span class="card-text">
             <span class="card-title">Stirling-PDF</span>
             <span class="card-host">github.com</span>
@@ -844,8 +1646,7 @@
         </a>
         <a class="card" href="https://github.com/anomalyco/opencode/releases" target="_blank" rel="noopener noreferrer"
            data-title="opencode" data-url="https://github.com/anomalyco/opencode/releases" data-host="github.com" data-folder="开源项目"
-           title="opencode — https://github.com/anomalyco/opencode/releases">
-          <span class="card-icon" style="--h:318"><span class="letter">O</span></span>
+           title="opencode — https://github.com/anomalyco/opencode/releases" style="--h:318">
           <span class="card-text">
             <span class="card-title">opencode</span>
             <span class="card-host">github.com</span>
@@ -854,8 +1655,7 @@
         </a>
         <a class="card" href="https://github.com/q215613905/TVBoxOSCRelease/releases" target="_blank" rel="noopener noreferrer"
            data-title="TVBox~Q下载2" data-url="https://github.com/q215613905/TVBoxOSCRelease/releases" data-host="github.com" data-folder="开源项目"
-           title="TVBox~Q下载2 — https://github.com/q215613905/TVBoxOSCRelease/releases">
-          <span class="card-icon" style="--h:318"><span class="letter">T</span></span>
+           title="TVBox~Q下载2 — https://github.com/q215613905/TVBoxOSCRelease/releases" style="--h:318">
           <span class="card-text">
             <span class="card-title">TVBox~Q下载2</span>
             <span class="card-host">github.com</span>
@@ -864,8 +1664,7 @@
         </a>
         <a class="card" href="https://github.com/mycjzb/com.hd.zhibo/releases/tag/MYCJZB" target="_blank" rel="noopener noreferrer"
            data-title="超级直播" data-url="https://github.com/mycjzb/com.hd.zhibo/releases/tag/MYCJZB" data-host="github.com" data-folder="开源项目"
-           title="超级直播 — https://github.com/mycjzb/com.hd.zhibo/releases/tag/MYCJZB">
-          <span class="card-icon" style="--h:318"><span class="letter">超</span></span>
+           title="超级直播 — https://github.com/mycjzb/com.hd.zhibo/releases/tag/MYCJZB" style="--h:318">
           <span class="card-text">
             <span class="card-title">超级直播</span>
             <span class="card-host">github.com</span>
@@ -874,8 +1673,7 @@
         </a>
         <a class="card" href="https://github.com/vbskycn/iptv" target="_blank" rel="noopener noreferrer"
            data-title="最新可用直播源" data-url="https://github.com/vbskycn/iptv" data-host="github.com" data-folder="开源项目"
-           title="最新可用直播源 — https://github.com/vbskycn/iptv">
-          <span class="card-icon" style="--h:318"><span class="letter">最</span></span>
+           title="最新可用直播源 — https://github.com/vbskycn/iptv" style="--h:318">
           <span class="card-text">
             <span class="card-title">最新可用直播源</span>
             <span class="card-host">github.com</span>
@@ -884,8 +1682,7 @@
         </a>
         <a class="card" href="https://github.com/imDazui/Tvlist-awesome-m3u-m3u8" target="_blank" rel="noopener noreferrer"
            data-title="直播源相关资源汇总" data-url="https://github.com/imDazui/Tvlist-awesome-m3u-m3u8" data-host="github.com" data-folder="开源项目"
-           title="直播源相关资源汇总 — https://github.com/imDazui/Tvlist-awesome-m3u-m3u8">
-          <span class="card-icon" style="--h:318"><span class="letter">直</span></span>
+           title="直播源相关资源汇总 — https://github.com/imDazui/Tvlist-awesome-m3u-m3u8" style="--h:318">
           <span class="card-text">
             <span class="card-title">直播源相关资源汇总</span>
             <span class="card-host">github.com</span>
@@ -894,8 +1691,7 @@
         </a>
         <a class="card" href="https://github.com/jn950/" target="_blank" rel="noopener noreferrer"
            data-title="ΠTV" data-url="https://github.com/jn950/" data-host="github.com" data-folder="开源项目"
-           title="ΠTV — https://github.com/jn950/">
-          <span class="card-icon" style="--h:318"><span class="letter">T</span></span>
+           title="ΠTV — https://github.com/jn950/" style="--h:318">
           <span class="card-text">
             <span class="card-title">ΠTV</span>
             <span class="card-host">github.com</span>
@@ -904,8 +1700,7 @@
         </a>
         <a class="card" href="https://github.com/AbdurazaaqMohammed/MP-Manager/releases" target="_blank" rel="noopener noreferrer"
            data-title="MP-Manager" data-url="https://github.com/AbdurazaaqMohammed/MP-Manager/releases" data-host="github.com" data-folder="开源项目"
-           title="MP-Manager — https://github.com/AbdurazaaqMohammed/MP-Manager/releases">
-          <span class="card-icon" style="--h:318"><span class="letter">M</span></span>
+           title="MP-Manager — https://github.com/AbdurazaaqMohammed/MP-Manager/releases" style="--h:318">
           <span class="card-text">
             <span class="card-title">MP-Manager</span>
             <span class="card-host">github.com</span>
@@ -914,8 +1709,7 @@
         </a>
         <a class="card" href="https://github.com/man15h/tellyscope/releases/latest" target="_blank" rel="noopener noreferrer"
            data-title="tellyscope" data-url="https://github.com/man15h/tellyscope/releases/latest" data-host="github.com" data-folder="开源项目"
-           title="tellyscope — https://github.com/man15h/tellyscope/releases/latest">
-          <span class="card-icon" style="--h:318"><span class="letter">T</span></span>
+           title="tellyscope — https://github.com/man15h/tellyscope/releases/latest" style="--h:318">
           <span class="card-text">
             <span class="card-title">tellyscope</span>
             <span class="card-host">github.com</span>
@@ -924,8 +1718,7 @@
         </a>
         <a class="card" href="https://github.com/milind-soni/OpenMausBot" target="_blank" rel="noopener noreferrer"
            data-title="OpenMausBot" data-url="https://github.com/milind-soni/OpenMausBot" data-host="github.com" data-folder="开源项目"
-           title="OpenMausBot — https://github.com/milind-soni/OpenMausBot">
-          <span class="card-icon" style="--h:318"><span class="letter">O</span></span>
+           title="OpenMausBot — https://github.com/milind-soni/OpenMausBot" style="--h:318">
           <span class="card-text">
             <span class="card-title">OpenMausBot</span>
             <span class="card-host">github.com</span>
@@ -934,8 +1727,7 @@
         </a>
         <a class="card" href="https://github.com/MrJelly/OneTV" target="_blank" rel="noopener noreferrer"
            data-title="MrJelly/OneTV: Android 电视桌面，支持直播、网页浏览、手机遥控和文件传输。" data-url="https://github.com/MrJelly/OneTV" data-host="github.com" data-folder="开源项目"
-           title="MrJelly/OneTV: Android 电视桌面，支持直播、网页浏览、手机遥控和文件传输。 — https://github.com/MrJelly/OneTV">
-          <span class="card-icon" style="--h:318"><span class="letter">M</span></span>
+           title="MrJelly/OneTV: Android 电视桌面，支持直播、网页浏览、手机遥控和文件传输。 — https://github.com/MrJelly/OneTV" style="--h:318">
           <span class="card-text">
             <span class="card-title">MrJelly/OneTV: Android 电视桌面，支持直播、网页浏览、手机遥控和文件传输。</span>
             <span class="card-host">github.com</span>
@@ -944,8 +1736,7 @@
         </a>
         <a class="card" href="https://github.com/Mrsandman327/OpenCode-Client" target="_blank" rel="noopener noreferrer"
            data-title="Mrsandman327/OpenCode-Client: OpenCode可视化客户端" data-url="https://github.com/Mrsandman327/OpenCode-Client" data-host="github.com" data-folder="开源项目"
-           title="Mrsandman327/OpenCode-Client: OpenCode可视化客户端 — https://github.com/Mrsandman327/OpenCode-Client">
-          <span class="card-icon" style="--h:318"><span class="letter">M</span></span>
+           title="Mrsandman327/OpenCode-Client: OpenCode可视化客户端 — https://github.com/Mrsandman327/OpenCode-Client" style="--h:318">
           <span class="card-text">
             <span class="card-title">Mrsandman327/OpenCode-Client: OpenCode可视化客户端</span>
             <span class="card-host">github.com</span>
@@ -954,8 +1745,7 @@
         </a>
         <a class="card" href="https://github.com/youhunwl/TVAPP" target="_blank" rel="noopener noreferrer"
            data-title="TVAPP: 收集全网电视软件" data-url="https://github.com/youhunwl/TVAPP" data-host="github.com" data-folder="开源项目"
-           title="TVAPP: 收集全网电视软件 — https://github.com/youhunwl/TVAPP">
-          <span class="card-icon" style="--h:318"><span class="letter">T</span></span>
+           title="TVAPP: 收集全网电视软件 — https://github.com/youhunwl/TVAPP" style="--h:318">
           <span class="card-text">
             <span class="card-title">TVAPP: 收集全网电视软件</span>
             <span class="card-host">github.com</span>
@@ -968,13 +1758,11 @@
       <section class="group" data-folder="TVBox" aria-labelledby="g-TVBox">
         <header class="group-head">
           <h2 id="g-TVBox"><span class="g-emoji">📺</span>TVBox</h2>
-          <span class="g-count">21</span>
         </header>
         <div class="grid">
         <a class="card" href="https://sggc.github.io/SD-EPG/dashboard/" target="_blank" rel="noopener noreferrer"
            data-title="SD-EPG 仪表盘" data-url="https://sggc.github.io/SD-EPG/dashboard/" data-host="sggc.github.io" data-folder="TVBox"
-           title="SD-EPG 仪表盘 — https://sggc.github.io/SD-EPG/dashboard/">
-          <span class="card-icon" style="--h:171"><span class="letter">S</span></span>
+           title="SD-EPG 仪表盘 — https://sggc.github.io/SD-EPG/dashboard/" style="--h:171">
           <span class="card-text">
             <span class="card-title">SD-EPG 仪表盘</span>
             <span class="card-host">sggc.github.io</span>
@@ -983,8 +1771,7 @@
         </a>
         <a class="card" href="https://sumingyd.github.io/xml/" target="_blank" rel="noopener noreferrer"
            data-title="EPG频道信息" data-url="https://sumingyd.github.io/xml/" data-host="sumingyd.github.io" data-folder="TVBox"
-           title="EPG频道信息 — https://sumingyd.github.io/xml/">
-          <span class="card-icon" style="--h:301"><span class="letter">E</span></span>
+           title="EPG频道信息 — https://sumingyd.github.io/xml/" style="--h:301">
           <span class="card-text">
             <span class="card-title">EPG频道信息</span>
             <span class="card-host">sumingyd.github.io</span>
@@ -993,8 +1780,7 @@
         </a>
         <a class="card" href="http://www.kaniptv.cn/" target="_blank" rel="noopener noreferrer"
            data-title="好玩的工具" data-url="http://www.kaniptv.cn/" data-host="kaniptv.cn" data-folder="TVBox"
-           title="好玩的工具 — http://www.kaniptv.cn/">
-          <span class="card-icon" style="--h:240"><span class="letter">好</span></span>
+           title="好玩的工具 — http://www.kaniptv.cn/" style="--h:240">
           <span class="card-text">
             <span class="card-title">好玩的工具</span>
             <span class="card-host">kaniptv.cn</span>
@@ -1003,8 +1789,7 @@
         </a>
         <a class="card" href="https://iptv.hacks.tools/" target="_blank" rel="noopener noreferrer"
            data-title="最新IPTV直播源" data-url="https://iptv.hacks.tools/" data-host="iptv.hacks.tools" data-folder="TVBox"
-           title="最新IPTV直播源 — https://iptv.hacks.tools/">
-          <span class="card-icon" style="--h:66"><span class="letter">最</span></span>
+           title="最新IPTV直播源 — https://iptv.hacks.tools/" style="--h:66">
           <span class="card-text">
             <span class="card-title">最新IPTV直播源</span>
             <span class="card-host">iptv.hacks.tools</span>
@@ -1013,8 +1798,7 @@
         </a>
         <a class="card" href="http://45.192.97.170:5222/2" target="_blank" rel="noopener noreferrer"
            data-title="萌萌助手" data-url="http://45.192.97.170:5222/2" data-host="45.192.97.170" data-folder="TVBox"
-           title="萌萌助手 — http://45.192.97.170:5222/2">
-          <span class="card-icon" style="--h:3"><span class="letter">萌</span></span>
+           title="萌萌助手 — http://45.192.97.170:5222/2" style="--h:3">
           <span class="card-text">
             <span class="card-title">萌萌助手</span>
             <span class="card-host">45.192.97.170</span>
@@ -1023,8 +1807,7 @@
         </a>
         <a class="card" href="https://pan.quark.cn/s/f67bd41135ee#/list/share" target="_blank" rel="noopener noreferrer"
            data-title="默影视" data-url="https://pan.quark.cn/s/f67bd41135ee#/list/share" data-host="pan.quark.cn" data-folder="TVBox"
-           title="默影视 — https://pan.quark.cn/s/f67bd41135ee#/list/share">
-          <span class="card-icon" style="--h:148"><span class="letter">默</span></span>
+           title="默影视 — https://pan.quark.cn/s/f67bd41135ee#/list/share" style="--h:148">
           <span class="card-text">
             <span class="card-title">默影视</span>
             <span class="card-host">pan.quark.cn</span>
@@ -1033,8 +1816,7 @@
         </a>
         <a class="card" href="https://iptv.cqshushu.com/jiekou.php" target="_blank" rel="noopener noreferrer"
            data-title="医工日记" data-url="https://iptv.cqshushu.com/jiekou.php" data-host="iptv.cqshushu.com" data-folder="TVBox"
-           title="医工日记 — https://iptv.cqshushu.com/jiekou.php">
-          <span class="card-icon" style="--h:126"><span class="letter">医</span></span>
+           title="医工日记 — https://iptv.cqshushu.com/jiekou.php" style="--h:126">
           <span class="card-text">
             <span class="card-title">医工日记</span>
             <span class="card-host">iptv.cqshushu.com</span>
@@ -1043,8 +1825,7 @@
         </a>
         <a class="card" href="http://apck.top/" target="_blank" rel="noopener noreferrer"
            data-title="影用仓库(http://zouming.com)" data-url="http://apck.top/" data-host="apck.top" data-folder="TVBox"
-           title="影用仓库(http://zouming.com) — http://apck.top/">
-          <span class="card-icon" style="--h:110"><span class="letter">影</span></span>
+           title="影用仓库(http://zouming.com) — http://apck.top/" style="--h:110">
           <span class="card-text">
             <span class="card-title">影用仓库(http://zouming.com)</span>
             <span class="card-host">apck.top</span>
@@ -1053,8 +1834,7 @@
         </a>
         <a class="card" href="https://pan.xunlei.com/s/VOxXLVEw2wgwBXJUw4TiPL08A1?pwd=jxk5&amp;path=%2F%E6%9C%AC%E5%9C%B0%E5%8C%85%EF%BC%88%E5%85%88%E4%BF%9D%E5%AD%98%E5%86%8D%E6%9F%A5%E7%9C%8B%EF%BC%89" target="_blank" rel="noopener noreferrer"
            data-title="天微本地" data-url="https://pan.xunlei.com/s/VOxXLVEw2wgwBXJUw4TiPL08A1?pwd=jxk5&amp;path=%2F%E6%9C%AC%E5%9C%B0%E5%8C%85%EF%BC%88%E5%85%88%E4%BF%9D%E5%AD%98%E5%86%8D%E6%9F%A5%E7%9C%8B%EF%BC%89" data-host="pan.xunlei.com" data-folder="TVBox"
-           title="天微本地 — https://pan.xunlei.com/s/VOxXLVEw2wgwBXJUw4TiPL08A1?pwd=jxk5&amp;path=%2F%E6%9C%AC%E5%9C%B0%E5%8C%85%EF%BC%88%E5%85%88%E4%BF%9D%E5%AD%98%E5%86%8D%E6%9F%A5%E7%9C%8B%EF%BC%89">
-          <span class="card-icon" style="--h:131"><span class="letter">天</span></span>
+           title="天微本地 — https://pan.xunlei.com/s/VOxXLVEw2wgwBXJUw4TiPL08A1?pwd=jxk5&amp;path=%2F%E6%9C%AC%E5%9C%B0%E5%8C%85%EF%BC%88%E5%85%88%E4%BF%9D%E5%AD%98%E5%86%8D%E6%9F%A5%E7%9C%8B%EF%BC%89" style="--h:131">
           <span class="card-text">
             <span class="card-title">天微本地</span>
             <span class="card-host">pan.xunlei.com</span>
@@ -1063,8 +1843,7 @@
         </a>
         <a class="card" href="https://wfy.lanzout.com/b0izqfjwb" target="_blank" rel="noopener noreferrer"
            data-title="ku9~" data-url="https://wfy.lanzout.com/b0izqfjwb" data-host="wfy.lanzout.com" data-folder="TVBox"
-           title="ku9~ — https://wfy.lanzout.com/b0izqfjwb">
-          <span class="card-icon" style="--h:244"><span class="letter">K</span></span>
+           title="ku9~ — https://wfy.lanzout.com/b0izqfjwb" style="--h:244">
           <span class="card-text">
             <span class="card-title">ku9~</span>
             <span class="card-host">wfy.lanzout.com</span>
@@ -1073,8 +1852,7 @@
         </a>
         <a class="card" href="https://wwda.lanzoug.com/b00ccbned" target="_blank" rel="noopener noreferrer"
            data-title="酷9原版更新" data-url="https://wwda.lanzoug.com/b00ccbned" data-host="wwda.lanzoug.com" data-folder="TVBox"
-           title="酷9原版更新 — https://wwda.lanzoug.com/b00ccbned">
-          <span class="card-icon" style="--h:234"><span class="letter">酷</span></span>
+           title="酷9原版更新 — https://wwda.lanzoug.com/b00ccbned" style="--h:234">
           <span class="card-text">
             <span class="card-title">酷9原版更新</span>
             <span class="card-host">wwda.lanzoug.com</span>
@@ -1083,8 +1861,7 @@
         </a>
         <a class="card" href="https://wwda.lanzoub.com/b0ck4joch?w1" target="_blank" rel="noopener noreferrer"
            data-title="酷9魔改版" data-url="https://wwda.lanzoub.com/b0ck4joch?w1" data-host="wwda.lanzoub.com" data-folder="TVBox"
-           title="酷9魔改版 — https://wwda.lanzoub.com/b0ck4joch?w1">
-          <span class="card-icon" style="--h:349"><span class="letter">酷</span></span>
+           title="酷9魔改版 — https://wwda.lanzoub.com/b0ck4joch?w1" style="--h:349">
           <span class="card-text">
             <span class="card-title">酷9魔改版</span>
             <span class="card-host">wwda.lanzoub.com</span>
@@ -1093,8 +1870,7 @@
         </a>
         <a class="card" href="https://wwbga.lanzouu.com/b02p5o0opc" target="_blank" rel="noopener noreferrer"
            data-title="NewBox电视版bxq1" data-url="https://wwbga.lanzouu.com/b02p5o0opc" data-host="wwbga.lanzouu.com" data-folder="TVBox"
-           title="NewBox电视版bxq1 — https://wwbga.lanzouu.com/b02p5o0opc">
-          <span class="card-icon" style="--h:199"><span class="letter">N</span></span>
+           title="NewBox电视版bxq1 — https://wwbga.lanzouu.com/b02p5o0opc" style="--h:199">
           <span class="card-text">
             <span class="card-title">NewBox电视版bxq1</span>
             <span class="card-host">wwbga.lanzouu.com</span>
@@ -1103,8 +1879,7 @@
         </a>
         <a class="card" href="https://zoo.ink/tvbox.html" target="_blank" rel="noopener noreferrer"
            data-title="TvBox资源站" data-url="https://zoo.ink/tvbox.html" data-host="zoo.ink" data-folder="TVBox"
-           title="TvBox资源站 — https://zoo.ink/tvbox.html">
-          <span class="card-icon" style="--h:322"><span class="letter">T</span></span>
+           title="TvBox资源站 — https://zoo.ink/tvbox.html" style="--h:322">
           <span class="card-text">
             <span class="card-title">TvBox资源站</span>
             <span class="card-host">zoo.ink</span>
@@ -1113,8 +1888,7 @@
         </a>
         <a class="card" href="https://pan.quark.cn/s/16ac8d417b31#/list/share" target="_blank" rel="noopener noreferrer"
            data-title="多多APP分享" data-url="https://pan.quark.cn/s/16ac8d417b31#/list/share" data-host="pan.quark.cn" data-folder="TVBox"
-           title="多多APP分享 — https://pan.quark.cn/s/16ac8d417b31#/list/share">
-          <span class="card-icon" style="--h:148"><span class="letter">多</span></span>
+           title="多多APP分享 — https://pan.quark.cn/s/16ac8d417b31#/list/share" style="--h:148">
           <span class="card-text">
             <span class="card-title">多多APP分享</span>
             <span class="card-host">pan.quark.cn</span>
@@ -1123,8 +1897,7 @@
         </a>
         <a class="card" href="https://ksgf.gt.tc/" target="_blank" rel="noopener noreferrer"
            data-title="课神工坊" data-url="https://ksgf.gt.tc/" data-host="ksgf.gt.tc" data-folder="TVBox"
-           title="课神工坊 — https://ksgf.gt.tc/">
-          <span class="card-icon" style="--h:353"><span class="letter">课</span></span>
+           title="课神工坊 — https://ksgf.gt.tc/" style="--h:353">
           <span class="card-text">
             <span class="card-title">课神工坊</span>
             <span class="card-host">ksgf.gt.tc</span>
@@ -1133,8 +1906,7 @@
         </a>
         <a class="card" href="https://pan.quark.cn/s/cca06ceba2d7#/list/share" target="_blank" rel="noopener noreferrer"
            data-title="多多直播软件分享" data-url="https://pan.quark.cn/s/cca06ceba2d7#/list/share" data-host="pan.quark.cn" data-folder="TVBox"
-           title="多多直播软件分享 — https://pan.quark.cn/s/cca06ceba2d7#/list/share">
-          <span class="card-icon" style="--h:148"><span class="letter">多</span></span>
+           title="多多直播软件分享 — https://pan.quark.cn/s/cca06ceba2d7#/list/share" style="--h:148">
           <span class="card-text">
             <span class="card-title">多多直播软件分享</span>
             <span class="card-host">pan.quark.cn</span>
@@ -1143,8 +1915,7 @@
         </a>
         <a class="card" href="https://izbds.com/" target="_blank" rel="noopener noreferrer"
            data-title="直播电视" data-url="https://izbds.com/" data-host="izbds.com" data-folder="TVBox"
-           title="直播电视 — https://izbds.com/">
-          <span class="card-icon" style="--h:155"><span class="letter">直</span></span>
+           title="直播电视 — https://izbds.com/" style="--h:155">
           <span class="card-text">
             <span class="card-title">直播电视</span>
             <span class="card-host">izbds.com</span>
@@ -1153,8 +1924,7 @@
         </a>
         <a class="card" href="https://live.zbds.top/" target="_blank" rel="noopener noreferrer"
            data-title="最新IPTV直播源" data-url="https://live.zbds.top/" data-host="live.zbds.top" data-folder="TVBox"
-           title="最新IPTV直播源 — https://live.zbds.top/">
-          <span class="card-icon" style="--h:128"><span class="letter">最</span></span>
+           title="最新IPTV直播源 — https://live.zbds.top/" style="--h:128">
           <span class="card-text">
             <span class="card-title">最新IPTV直播源</span>
             <span class="card-host">live.zbds.top</span>
@@ -1163,8 +1933,7 @@
         </a>
         <a class="card" href="http://www.51zmt.top/" target="_blank" rel="noopener noreferrer"
            data-title="老张的EPG - Since2019" data-url="http://www.51zmt.top/" data-host="51zmt.top" data-folder="TVBox"
-           title="老张的EPG - Since2019 — http://www.51zmt.top/">
-          <span class="card-icon" style="--h:324"><span class="letter">老</span></span>
+           title="老张的EPG - Since2019 — http://www.51zmt.top/" style="--h:324">
           <span class="card-text">
             <span class="card-title">老张的EPG - Since2019</span>
             <span class="card-host">51zmt.top</span>
@@ -1173,8 +1942,7 @@
         </a>
         <a class="card" href="https://lives.catvod.com/" target="_blank" rel="noopener noreferrer"
            data-title="在线 TXT/M3U 转换工具" data-url="https://lives.catvod.com/" data-host="lives.catvod.com" data-folder="TVBox"
-           title="在线 TXT/M3U 转换工具 — https://lives.catvod.com/">
-          <span class="card-icon" style="--h:159"><span class="letter">在</span></span>
+           title="在线 TXT/M3U 转换工具 — https://lives.catvod.com/" style="--h:159">
           <span class="card-text">
             <span class="card-title">在线 TXT/M3U 转换工具</span>
             <span class="card-host">lives.catvod.com</span>
@@ -1187,13 +1955,11 @@
       <section class="group" data-folder="影视" aria-labelledby="g-影视">
         <header class="group-head">
           <h2 id="g-影视"><span class="g-emoji">🎬</span>影视</h2>
-          <span class="g-count">7</span>
         </header>
         <div class="grid">
         <a class="card" href="https://souju.ai/" target="_blank" rel="noopener noreferrer"
            data-title="搜剧AI" data-url="https://souju.ai/" data-host="souju.ai" data-folder="影视"
-           title="搜剧AI — https://souju.ai/">
-          <span class="card-icon" style="--h:154"><span class="letter">搜</span></span>
+           title="搜剧AI — https://souju.ai/" style="--h:154">
           <span class="card-text">
             <span class="card-title">搜剧AI</span>
             <span class="card-host">souju.ai</span>
@@ -1202,8 +1968,7 @@
         </a>
         <a class="card" href="https://kanju.ai" target="_blank" rel="noopener noreferrer"
            data-title="看剧AI" data-url="https://kanju.ai" data-host="kanju.ai" data-folder="影视"
-           title="看剧AI — https://kanju.ai">
-          <span class="card-icon" style="--h:275"><span class="letter">看</span></span>
+           title="看剧AI — https://kanju.ai" style="--h:275">
           <span class="card-text">
             <span class="card-title">看剧AI</span>
             <span class="card-host">kanju.ai</span>
@@ -1212,8 +1977,7 @@
         </a>
         <a class="card" href="https://zhuiju.me/" target="_blank" rel="noopener noreferrer"
            data-title="追剧" data-url="https://zhuiju.me/" data-host="zhuiju.me" data-folder="影视"
-           title="追剧 — https://zhuiju.me/">
-          <span class="card-icon" style="--h:57"><span class="letter">追</span></span>
+           title="追剧 — https://zhuiju.me/" style="--h:57">
           <span class="card-text">
             <span class="card-title">追剧</span>
             <span class="card-host">zhuiju.me</span>
@@ -1222,8 +1986,7 @@
         </a>
         <a class="card" href="https://www.88kq.me/" target="_blank" rel="noopener noreferrer"
            data-title="88看球" data-url="https://www.88kq.me/" data-host="88kq.me" data-folder="影视"
-           title="88看球 — https://www.88kq.me/">
-          <span class="card-icon" style="--h:48"><span class="letter">8</span></span>
+           title="88看球 — https://www.88kq.me/" style="--h:48">
           <span class="card-text">
             <span class="card-title">88看球</span>
             <span class="card-host">88kq.me</span>
@@ -1232,8 +1995,7 @@
         </a>
         <a class="card" href="https://m.wqzb1042.com/home" target="_blank" rel="noopener noreferrer"
            data-title="玩球直播" data-url="https://m.wqzb1042.com/home" data-host="m.wqzb1042.com" data-folder="影视"
-           title="玩球直播 — https://m.wqzb1042.com/home">
-          <span class="card-icon" style="--h:211"><span class="letter">玩</span></span>
+           title="玩球直播 — https://m.wqzb1042.com/home" style="--h:211">
           <span class="card-text">
             <span class="card-title">玩球直播</span>
             <span class="card-host">m.wqzb1042.com</span>
@@ -1242,8 +2004,7 @@
         </a>
         <a class="card" href="http://hsck.net" target="_blank" rel="noopener noreferrer"
            data-title="hsck.net" data-url="http://hsck.net" data-host="hsck.net" data-folder="影视"
-           title="hsck.net — http://hsck.net">
-          <span class="card-icon" style="--h:18"><span class="letter">H</span></span>
+           title="hsck.net — http://hsck.net" style="--h:18">
           <span class="card-text">
             <span class="card-title">hsck.net</span>
             <span class="card-host">hsck.net</span>
@@ -1252,8 +2013,7 @@
         </a>
         <a class="card" href="https://www.91xm.tv/" target="_blank" rel="noopener noreferrer"
            data-title="熊猫" data-url="https://www.91xm.tv/" data-host="91xm.tv" data-folder="影视"
-           title="熊猫 — https://www.91xm.tv/">
-          <span class="card-icon" style="--h:75"><span class="letter">熊</span></span>
+           title="熊猫 — https://www.91xm.tv/" style="--h:75">
           <span class="card-text">
             <span class="card-title">熊猫</span>
             <span class="card-host">91xm.tv</span>
@@ -1271,13 +2031,384 @@
   </main>
 
   <footer class="footer">
-    <p>共 113 个站点 · 数据来自浏览器书签 · 生成于 2026年11月29日</p>
+    <p>数据来自浏览器书签 · 生成于 2026年11月29日</p>
     <p class="footer-sub">纯静态页面 · 可直接部署到 GitHub Pages</p>
   </footer>
 
   <button id="topBtn" class="top-btn" type="button" aria-label="回到顶部" hidden>↑</button>
 
-  <script src="assets/data.js"></script>
-  <script src="assets/app.js"></script>
+  <script>
+/* ==========================================================================
+   我的导航 — 交互脚本
+   主题 / 时钟 / 实时筛选 / 分类 / 搜索 / 随机站点 / 快捷键
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  var $ = function (sel) {
+    return document.querySelector(sel);
+  };
+
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  var groups = Array.prototype.slice.call(document.querySelectorAll(".group"));
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var qInput = $("#q");
+  var searchForm = $("#searchForm");
+  var engineSel = $("#engine");
+  var emptyBox = $("#empty");
+  var resetBtn = $("#resetBtn");
+  var topBtn = $("#topBtn");
+  var randomBtn = $("#randomBtn");
+  var themeBtn = $("#themeBtn");
+
+  var state = {
+    folder: "__all",
+    query: "",
+  };
+
+  /* ---------------------------------------------------------------------- */
+  /* 主题                                                                    */
+  /* ---------------------------------------------------------------------- */
+
+  var THEME_KEY = "nav-theme";
+
+  function currentTheme() {
+    return root.dataset.theme === "dark" ? "dark" : "light";
+  }
+
+  function paintThemeBtn() {
+    var dark = currentTheme() === "dark";
+    if (themeBtn) {
+      themeBtn.textContent = dark ? "☀️" : "🌙";
+      themeBtn.setAttribute("aria-label", dark ? "切换到浅色模式" : "切换到深色模式");
+      themeBtn.title = dark ? "切换到浅色模式" : "切换到深色模式";
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "theme-color";
+      document.head.appendChild(meta);
+    }
+    meta.content = dark ? "#0b0d16" : "#f5f6fb";
+  }
+
+  function setTheme(theme, persist) {
+    root.dataset.theme = theme === "dark" ? "dark" : "light";
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, root.dataset.theme);
+      } catch (e) {}
+    }
+    paintThemeBtn();
+  }
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      setTheme(currentTheme() === "dark" ? "light" : "dark", true);
+    });
+  }
+
+  paintThemeBtn();
+
+  /* ---------------------------------------------------------------------- */
+  /* 时钟与问候                                                              */
+  /* ---------------------------------------------------------------------- */
+
+  var clockEl = $("#clock");
+  var greetEl = $("#greet");
+  var dateEl = $("#date");
+
+  function greeting(hour) {
+    if (hour < 5) return "夜深了";
+    if (hour < 9) return "早上好";
+    if (hour < 12) return "上午好";
+    if (hour < 14) return "中午好";
+    if (hour < 18) return "下午好";
+    if (hour < 23) return "晚上好";
+    return "夜深了";
+  }
+
+  function pad(n) {
+    return n < 10 ? "0" + n : String(n);
+  }
+
+  function tick() {
+    var now = new Date();
+    if (clockEl) clockEl.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    if (greetEl) greetEl.textContent = greeting(now.getHours());
+    if (dateEl) {
+      try {
+        dateEl.textContent = now.toLocaleDateString("zh-CN", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          weekday: "long",
+        });
+      } catch (e) {
+        dateEl.textContent = now.toLocaleDateString();
+      }
+    }
+  }
+
+  tick();
+  setInterval(tick, 1000 * 15);
+
+  /* ---------------------------------------------------------------------- */
+  /* 筛选与高亮                                                              */
+  /* ---------------------------------------------------------------------- */
+
+  function escapeRe(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function paintTitle(card, query) {
+    var el = card.querySelector(".card-title");
+    if (!el) return;
+    var text = card.dataset.title || "";
+    if (!query) {
+      if (el.dataset.hl === "1") {
+        el.textContent = text;
+        el.dataset.hl = "0";
+      }
+      return;
+    }
+    var re = new RegExp("(" + escapeRe(query) + ")", "ig");
+    if (!re.test(text)) {
+      if (el.dataset.hl === "1") {
+        el.textContent = text;
+        el.dataset.hl = "0";
+      }
+      return;
+    }
+    re.lastIndex = 0;
+    el.innerHTML = escapeHtml(text).replace(new RegExp("(" + escapeRe(escapeHtml(query)) + ")", "ig"), '<mark class="hit">$1</mark>');
+    el.dataset.hl = "1";
+  }
+
+  function applyFilter() {
+    var q = state.query.trim().toLowerCase();
+    var folder = state.folder;
+    var visible = 0;
+    var folderHits = Object.create(null);
+
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var title = (card.dataset.title || "").toLowerCase();
+      var host = (card.dataset.host || "").toLowerCase();
+      var url = (card.dataset.url || "").toLowerCase();
+      var f = card.dataset.folder || "";
+      var matchFolder = folder === "__all" || f === folder;
+      var matchQuery =
+        !q || title.indexOf(q) !== -1 || host.indexOf(q) !== -1 || url.indexOf(q) !== -1;
+      var show = matchFolder && matchQuery;
+
+      card.hidden = !show;
+      if (show) {
+        visible++;
+        folderHits[f] = (folderHits[f] || 0) + 1;
+      }
+      paintTitle(card, q);
+    }
+
+    for (var g = 0; g < groups.length; g++) {
+      var name = groups[g].dataset.folder || "";
+      groups[g].hidden = !folderHits[name];
+    }
+
+    if (emptyBox) emptyBox.hidden = visible !== 0;
+  }
+
+  function setFolder(folder, opts) {
+    state.folder = folder || "__all";
+    for (var i = 0; i < chips.length; i++) {
+      var on = chips[i].dataset.folder === state.folder;
+      chips[i].classList.toggle("is-active", on);
+      chips[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    applyFilter();
+    if (opts && opts.scroll && state.folder !== "__all") {
+      var target = document.querySelector('.group[data-folder="' + cssEscape(state.folder) + '"]');
+      if (target && !target.hidden) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  }
+
+  function cssEscape(value) {
+    if (window.CSS && CSS.escape) return CSS.escape(value);
+    return String(value).replace(/["\\]/g, "\\$&");
+  }
+
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var folder = chip.dataset.folder || "__all";
+      if (folder === "__all") {
+        setFolder("__all");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      setFolder(folder, { scroll: true });
+    });
+  });
+
+  if (qInput) {
+    qInput.addEventListener("input", function () {
+      state.query = qInput.value;
+      applyFilter();
+    });
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      if (qInput) qInput.value = "";
+      state.query = "";
+      setFolder("__all");
+      if (qInput) qInput.focus();
+    });
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* 搜索                                                                     */
+  /* ---------------------------------------------------------------------- */
+
+  var ENGINES = {
+    bing: "https://www.bing.com/search?q=",
+    baidu: "https://www.baidu.com/s?wd=",
+    google: "https://www.google.com/search?q=",
+    duckduckgo: "https://duckduckgo.com/?q=",
+  };
+  var ENGINE_KEY = "nav-engine";
+
+  try {
+    var savedEngine = localStorage.getItem(ENGINE_KEY);
+    if (savedEngine && ENGINES[savedEngine] && engineSel) engineSel.value = savedEngine;
+  } catch (e) {}
+
+  if (engineSel) {
+    engineSel.addEventListener("change", function () {
+      try {
+        localStorage.setItem(ENGINE_KEY, engineSel.value);
+      } catch (e) {}
+    });
+  }
+
+  function looksLikeUrl(text) {
+    if (/^(https?|file):\/\//i.test(text)) return true;
+    if (/\s/.test(text)) return false;
+    return /^[\w-]+(\.[\w-]+)+(:\d+)?([/?#].*)?$/.test(text) || /^localhost(:\d+)?([/?#].*)?$/i.test(text);
+  }
+
+  function openExternal(url) {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  if (searchForm) {
+    searchForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = qInput ? qInput.value.trim() : "";
+      if (!text) {
+        if (qInput) qInput.focus();
+        return;
+      }
+      if (looksLikeUrl(text)) {
+        openExternal(/^https?:\/\//i.test(text) ? text : "https://" + text);
+        return;
+      }
+      var key = engineSel && ENGINES[engineSel.value] ? engineSel.value : "bing";
+      openExternal(ENGINES[key] + encodeURIComponent(text));
+    });
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* 随机站点                                                                 */
+  /* ---------------------------------------------------------------------- */
+
+  if (randomBtn) {
+    randomBtn.addEventListener("click", function () {
+      var pool = cards.filter(function (c) {
+        return !c.hidden;
+      });
+      if (!pool.length) pool = cards;
+      if (!pool.length) return;
+      var pick = pool[Math.floor(Math.random() * pool.length)];
+      var url = pick.dataset.url || pick.getAttribute("href");
+      if (url) openExternal(url);
+    });
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* 回到顶部                                                                 */
+  /* ---------------------------------------------------------------------- */
+
+  function onScroll() {
+    if (!topBtn) return;
+    topBtn.hidden = window.scrollY < 420;
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  if (topBtn) {
+    topBtn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (qInput) qInput.focus({ preventScroll: true });
+    });
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* 快捷键                                                                   */
+  /* ---------------------------------------------------------------------- */
+
+  function isTyping(el) {
+    if (!el) return false;
+    var tag = el.tagName;
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if (e.key === "/" && !isTyping(document.activeElement)) {
+      if (qInput) {
+        e.preventDefault();
+        qInput.focus();
+        qInput.select();
+      }
+      return;
+    }
+
+    if (e.key === "Escape") {
+      if (document.activeElement === qInput) {
+        if (qInput.value) {
+          qInput.value = "";
+          state.query = "";
+          applyFilter();
+        } else {
+          qInput.blur();
+        }
+        return;
+      }
+      if (state.folder !== "__all" || state.query) {
+        if (qInput) qInput.value = "";
+        state.query = "";
+        setFolder("__all");
+      }
+    }
+  });
+
+  /* ---------------------------------------------------------------------- */
+  /* 初始化                                                                   */
+  /* ---------------------------------------------------------------------- */
+
+  setFolder("__all");
+})();
+  </script>
 </body>
 </html>
